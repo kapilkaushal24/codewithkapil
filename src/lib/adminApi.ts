@@ -32,7 +32,7 @@ export async function adminFetch<T>(path: string, init: RequestInit & { json?: u
 
 export interface FieldSchema {
   name: string; label: string; required: boolean; isNullable: boolean;
-  kind: "Auto" | "TextArea" | "Markdown" | "Image" | "Color" | "Lookup" | "Password";
+  kind: "Auto" | "TextArea" | "Markdown" | "Image" | "File" | "Color" | "Lookup" | "Password";
   type: "string" | "number" | "bool" | "datetime" | "enum";
   enumValues: string[] | null; lookup: string | null;
   list: boolean; readOnly: boolean; group: string; help: string | null;

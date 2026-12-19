@@ -1,9 +1,10 @@
+import { LogoMark } from "@/components/LogoMark";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { api, getSite } from "@/lib/api";
-import type { Faq, IssueSummary } from "@/lib/types";
-import { csv, formatDate, number } from "@/lib/format";
-import { FaqList, SectionHead } from "@/components/Bits";
+import type { Faq, Freebie, IssueSummary } from "@/lib/types";
+import { csv, formatDate, number, pairs } from "@/lib/format";
+import { FaqList, FreebieCta, SectionHead, Steps } from "@/components/Bits";
 import { SubscribeForm } from "@/components/SubscribeForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,15 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: s.newsletterName, description: s.newsletterPitch };
 }
 
-const STEPS = [
-  ["A real problem", "Something I hit in production or saw developers struggle with."],
-  ["The recommendation", "What I'd do, and why — with the trade-offs."],
-  ["The code", "A short, copy-pasteable snippet that works."],
-  ["Go deeper", "A link to the full article or lesson when you want more."],
-];
 
 export default async function Newsletter() {
-  const [{ settings: s, counts }, data] = await Promise.all([getSite(), api<{ issues: IssueSummary[]; faqs: Faq[] }>("/api/newsletter")]);
+  const [{ settings: s, counts }, data, freebies] = await Promise.all([getSite(), api<{ issues: IssueSummary[]; faqs: Faq[] }>("/api/newsletter"), api<Freebie[]>("/api/free")]);
+  const freebie = freebies.find((f) => f.featured);
   const latest = data.issues[0];
   return (
     <>
@@ -38,7 +34,7 @@ export default async function Newsletter() {
           </div>
           {latest && (
             <div className="inbox card">
-              <div className="inbox-bar"><span className="brand-mark sm">{s.logoText}</span><div><strong>{s.authorName}</strong><br /><span className="muted small">{latest.subject}</span></div></div>
+              <div className="inbox-bar"><LogoMark size={28} animate={false} /><div><strong>{s.authorName}</strong><br /><span className="muted small">{latest.subject}</span></div></div>
               <p>{latest.preview}</p>
               <Link className="link-arrow" href={`/newsletter/${latest.slug}`}>Read this issue →</Link>
             </div>
@@ -48,11 +44,11 @@ export default async function Newsletter() {
 
       <section className="container section">
         <SectionHead num="01">What&apos;s <span className="serif">inside</span> each issue</SectionHead>
-        <div className="grid grid-4">
-          {STEPS.map(([t, d], i) => <div key={t} className="card step"><span className="num">{i + 1}</span><h3>{t}</h3><p className="muted small">{d}</p></div>)}
-        </div>
+        <Steps items={pairs(s.newsletterFormat)} />
         <div className="badges center" style={{ marginTop: "1.5rem" }}>{csv(s.newsletterTopics).map((t) => <span key={t} className="chip chip-soft">{t}</span>)}</div>
       </section>
+
+      {freebie && <section className="container section-tight"><FreebieCta f={freebie} source="newsletter-download" /></section>}
 
       {data.issues.length > 0 && (
         <section className="container section narrow">

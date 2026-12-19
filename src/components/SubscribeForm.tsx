@@ -13,10 +13,17 @@ const messages: Record<Exclude<State, "idle" | "busy">, string> = {
   error: "Something went wrong. Please try again in a moment.",
 };
 
-/** Newsletter sign-up. `source` records where on the site the reader signed up. */
-export function SubscribeForm({ source }: { source: string }) {
+interface Download { title: string; url: string }
+
+/**
+ * Newsletter sign-up. `source` records where on the site the reader signed up.
+ * With `freebie` (a download's slug) the reader gets that download: right away when
+ * already confirmed, otherwise from the confirmation email.
+ */
+export function SubscribeForm({ source, freebie, button = "Subscribe" }: { source: string; freebie?: string; button?: string }) {
   const id = useId();
   const [state, setState] = useState<State>("idle");
+  const [download, setDownload] = useState<Download | null>(null);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -26,10 +33,11 @@ export function SubscribeForm({ source }: { source: string }) {
       const res = await fetch("/api/newsletter/subscribe", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: form.get("email"), website: form.get("website"), source }),
+        body: JSON.stringify({ email: form.get("email"), website: form.get("website"), source, freebie }),
       });
       if (res.status === 429) return setState("limited");
-      const data = (await res.json()) as { state: State };
+      const data = (await res.json()) as { state: State; download?: Download };
+      setDownload(data.download ?? null);
       setState(data.state);
     } catch {
       setState("error");
@@ -41,7 +49,10 @@ export function SubscribeForm({ source }: { source: string }) {
     return (
       <div className="subscribe-done" role="status">
         <span className="dot" aria-hidden="true" />
-        {messages[state]}
+        <div>
+          {freebie && state === "pending" ? "Almost there — click the link in the email I just sent you. Your download is on the page it opens." : messages[state]}
+          {download && <div><a className="btn btn-primary btn-sm download-btn" href={download.url} download>Download {download.title} ↓</a></div>}
+        </div>
       </div>
     );
   }
@@ -53,7 +64,7 @@ export function SubscribeForm({ source }: { source: string }) {
         <input id={id} type="email" name="email" required placeholder="you@company.com" autoComplete="email" />
         <input type="text" name="website" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
         <button className="btn btn-primary" type="submit" disabled={state === "busy"}>
-          {state === "busy" ? "Subscribing…" : "Subscribe"}
+          {state === "busy" ? "Sending…" : button}
         </button>
       </form>
       {state !== "idle" && state !== "busy" && <p className="form-note err" role="alert">{messages[state]}</p>}

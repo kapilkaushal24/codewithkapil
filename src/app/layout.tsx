@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { getSite } from "@/lib/api";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Display face: a grotesque with optical sizes, tight and characterful at headline sizes
+const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], axes: ["opsz", "wdth"] });
 const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings: s } = await getSite();
-  const base = s.siteUrl && !s.siteUrl.includes("localhost:5001") ? s.siteUrl : "http://localhost:3000";
   return {
-    metadataBase: new URL(base),
+    metadataBase: siteBase(s.siteUrl),
     title: { default: `${s.siteName} — ${s.tagline}`, template: `%s · ${s.siteName}` },
     description: s.metaDescription,
     openGraph: { siteName: s.siteName, type: "website", images: s.ogImage ? [s.ogImage] : undefined },
@@ -30,13 +31,13 @@ export async function generateMetadata(): Promise<Metadata> {
 // Applies the visitor's saved theme before first paint, so there is no flash.
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()`;
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { settings: s } = await getSite();
   return (
     <html
       lang="en"
       data-theme={s.darkByDefault ? "dark" : "light"}
-      className={`${geist.variable} ${geistMono.variable} ${serif.variable}`}
+      className={`${geist.variable} ${geistMono.variable} ${serif.variable} ${display.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -46,6 +47,18 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body>{children}</body>
     </html>
   );
+}
+
+/** The site's public address for absolute links: Settings → Public site URL, then Netlify's URL, then localhost. */
+function siteBase(siteUrl: string | null | undefined): URL {
+  for (const candidate of [siteUrl, process.env.URL, process.env.DEPLOY_PRIME_URL]) {
+    const v = candidate?.trim();
+    if (!v) continue;
+    try {
+      return new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); // "codewithkapil.com" works too
+    } catch { /* not a valid address: try the next one */ }
+  }
+  return new URL("http://localhost:3000");
 }
 
 function safeColor(value: string | null | undefined, fallback: string) {

@@ -1,158 +1,242 @@
 import Link from "next/link";
 import { api, getSite } from "@/lib/api";
 import type { HomePayload } from "@/lib/types";
-import { csv, formatDate, lines, number } from "@/lib/format";
-import { CourseCard, PostCard, Quote, SectionHead, Social, Stats, ToolCard } from "@/components/Bits";
+import { csv, formatDate, lines, number, pairs } from "@/lib/format";
+import { FreebieCta, ProjectCard, Quote, BookCall, Social, Stamp } from "@/components/Bits";
+import { HomeFx } from "@/components/HomeFx";
+import { IndexList } from "@/components/IndexList";
+import { LogoMark } from "@/components/LogoMark";
 import { SubscribeForm } from "@/components/SubscribeForm";
 
-const CODE = `var builder = WebApplication.CreateBuilder(args);
-
-// one abstraction, any model
-builder.Services.AddChatClient(ai);
-
-var app = builder.Build();
-
-app.MapGet("/learn", () => new[]
-{
-    ".NET 10", "AI", "Azure", "DevOps"
-});
-
-app.Run(); // ship it 🚀`;
+/** A section heading in the house style: mono kicker, big title, optional note and link. */
+function Head({ kicker, children, note, link }: { kicker: string; children: React.ReactNode; note?: string; link?: { href: string; label: string } }) {
+  return (
+    <header className="sheet-head">
+      <div>
+        <div className="kicker"><span className="dot" />{kicker}</div>
+        <h2>{children}</h2>
+      </div>
+      {(note || link) && (
+        <div className="sheet-head-side">
+          {note && <p>{note}</p>}
+          {link && <Link className="pill-link" href={link.href}>{link.label} <span className="arr">→</span></Link>}
+        </div>
+      )}
+    </header>
+  );
+}
 
 export default async function Home() {
   const [{ settings: s, counts, stats }, home] = await Promise.all([getSite(), api<HomePayload>("/api/home")]);
   const first = s.authorName.split(" ")[0];
   const topics = [...new Map([...csv(s.newsletterTopics), ...csv(s.aboutTopics)].map((t) => [t.toLowerCase(), t])).values()];
-  let n = 0;
-  const next = () => String(++n).padStart(2, "0");
-  const sp = home.spotlight;
+  const words = s.heroHeadline.split(" ").filter(Boolean);
+  const latest = home.spotlight ?? home.recent[0];
+  const posts = [home.spotlight, ...home.recent].filter((p): p is NonNullable<typeof p> => !!p).slice(0, 6);
+  const format = pairs(s.newsletterFormat);
 
   return (
-    <>
-      <section className="hero">
-        <div className="hero-glow" aria-hidden="true" />
-        <div className="container hero-grid">
-          <div>
-            {s.heroEyebrow && <div className="pill"><span className="dot" />{s.heroEyebrow}</div>}
-            <h1 className="display">{s.heroHeadline} <span className="grad">{s.heroHighlight}</span></h1>
-            <p className="lead">{s.heroSubheadline}</p>
-            <div className="hero-cta">
+    <div className="home">
+      <HomeFx />
+      {/* ── 1 · Hero ─────────────────────────────────────────── */}
+      <section className="sheet sheet-base hero2">
+        <div className="hero2-grid" aria-hidden="true" />
+        <div className="hero2-spot" aria-hidden="true" />
+        <div className="hero2-glow" aria-hidden="true" />
+        <div className="container hero2-inner">
+          {s.heroEyebrow && <div className="pill"><span className="dot" />{s.heroEyebrow}</div>}
+          <h1 className="mega" aria-label={`${s.heroHeadline} ${s.heroHighlight}`}>
+            {words.map((w, i) => (
+              <span key={i} className="w" style={{ "--i": i } as React.CSSProperties} aria-hidden="true">
+                {[...w].map((c, j) => <span key={j} className="ch">{c}</span>)}
+                {i === 0 && s.authorPhoto && <span className="face" data-cursor="Hi!"><img src={s.authorPhoto} alt="" /></span>}
+              </span>
+            ))}{" "}
+            <span className="w serif hl" style={{ "--i": words.length } as React.CSSProperties} aria-hidden="true">{s.heroHighlight}</span>
+          </h1>
+          <p className="hero2-lead">{s.heroSubheadline}</p>
+          {s.navNewsletter ? (
+            <div className="hero2-sub">
+              <SubscribeForm source="home-hero" />
+              <p>
+                {s.showSubscriberCount && counts.subscribers > 0 ? <>Join <strong>{number(counts.subscribers)}</strong> developers · </> : null}
+                <strong>{s.newsletterName}</strong> · {s.newsletterSchedule.toLowerCase()} · free
+              </p>
+            </div>
+          ) : (
+            <div className="row-gap center">
               <Link className="btn btn-primary btn-lg" href={s.heroPrimaryUrl}>{s.heroPrimaryText} <span className="arr">→</span></Link>
               <Link className="btn btn-ghost btn-lg" href={s.heroSecondaryUrl}>{s.heroSecondaryText}</Link>
             </div>
-            {s.navNewsletter && (
-              <div className="hero-sub">
-                <SubscribeForm source="home-hero" />
-                <p className="muted">
-                  {s.showSubscriberCount && counts.subscribers > 0 ? <>Join <strong>{number(counts.subscribers)}</strong> developers reading </> : "Get "}
-                  <strong>{s.newsletterName}</strong> · {s.newsletterSchedule.toLowerCase()} · free
-                </p>
+          )}
+          {latest && (
+            <Link className="ticker" href={`/blog/${latest.slug}`}>
+              <span className="ticker-tag">Latest</span>
+              <span className="ticker-title">{latest.title}</span>
+              <span className="ticker-meta">{formatDate(latest.publishedAt)} · {latest.readMinutes} min</span>
+              <span className="arr">→</span>
+            </Link>
+          )}
+        </div>
+
+        {stats.length > 0 && (
+          <div className="container">
+            <dl className="numerals">
+              {stats.map((x) => <div key={x.label}><dt>{x.label}</dt><dd data-count>{x.value}</dd></div>)}
+            </dl>
+          </div>
+        )}
+      </section>
+
+      {/* ── 2 · About (paper) ─────────────────────────────────── */}
+      <section className="sheet sheet-alt">
+        <div className="container about2">
+          <figure className="about2-photo">
+            {s.authorPhoto && <img src={s.authorPhoto} alt={s.authorName} />}
+            <Stamp text={`${s.siteName} · .NET · AI · Cloud`} center="K" />
+            <figcaption><strong>{s.authorName}</strong><span>{s.authorTitle}{s.location ? ` · ${s.location}` : ""}</span></figcaption>
+          </figure>
+          <div className="about2-copy">
+            <div className="kicker"><span className="dot" />The person behind the code</div>
+            <p className="statement">Hi, I&apos;m {first}. I build things with <span className="serif">.NET</span> and write down what I learn, so you can ship it <span className="serif">faster</span>.</p>
+            <p className="about2-bio">{s.authorShortBio}</p>
+            <ul className="creds">
+              {lines(s.authorBadges).map((b, i) => <li key={b}><span>{String(i + 1).padStart(2, "0")}</span>{b}</li>)}
+            </ul>
+            <div className="row-gap">
+              <Link className="btn btn-dark" href="/about">More about me <span className="arr">→</span></Link>
+              <Link className="btn btn-line" href="/contact">Work with me</Link>
+              <BookCall s={s} />
+              <Social s={s} />
+            </div>
+          </div>
+        </div>
+
+        {topics.length > 0 && (
+          <div className="mega-marquee" aria-hidden="true">
+            <div className="mega-track">{[...topics, ...topics].map((t, i) => <span key={i} className={i % 2 ? "outline" : undefined}>{t}</span>)}</div>
+          </div>
+        )}
+      </section>
+
+      {/* ── 3 · Courses (ink) ─────────────────────────────────── */}
+      {home.courses.length > 0 && s.navCourses && (
+        <section className="sheet sheet-base">
+          <div className="container">
+            <Head kicker="Free courses" note="Article-style lessons with the source code, built step by step from the first line to production." link={{ href: "/courses", label: "All courses" }}>
+              Learn by <span className="serif">building</span>
+            </Head>
+            <IndexList rows={home.courses.map((c) => ({
+              href: c.status === "ComingSoon" ? "/courses" : `/courses/${c.slug}`,
+              title: c.title, kicker: c.techTag, text: c.summary, image: c.coverImage,
+              badge: c.status === "ComingSoon" ? "Coming soon" : c.isFree ? "Free" : c.price,
+              meta: [c.plannedLessons > c.lessons ? `${c.lessons}/${c.plannedLessons} lessons` : `${c.lessons} lessons`, c.level, ...(c.hours > 0 ? [`${c.hours}+ h`] : [])],
+            }))} />
+          </div>
+        </section>
+      )}
+
+      {/* ── 4 · Articles (paper) ──────────────────────────────── */}
+      <section className="sheet sheet-alt">
+        <div className="container">
+          <Head kicker="From the blog" note="Every article comes from real work, with code you can run and the trade-offs I hit." link={{ href: "/blog", label: `All ${counts.posts} articles` }}>
+            Latest <span className="serif">articles</span>
+          </Head>
+          <IndexList rows={posts.map((p) => ({
+            href: `/blog/${p.slug}`, title: p.title, kicker: p.category?.name, image: p.coverImage,
+            meta: [formatDate(p.publishedAt), `${p.readMinutes} min read`],
+          }))} />
+          <div className="topic-row">
+            {[...new Map(posts.filter((p) => p.category).map((p) => [p.category!.slug, p.category!])).values()].map((c) => (
+              <Link key={c.slug} className="chip chip-soft" href={`/topics/${c.slug}`}>{c.name}</Link>
+            ))}
+            <Link className="chip chip-soft" href="/categories">All topics →</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 5 · Built in public (ink) ─────────────────────────── */}
+      {((s.showProjectsOnHome && s.navProjects && home.projects.length > 0) || (s.showToolsOnHome && home.tools.length > 0) || (s.showInterviewOnHome && s.navInterview && home.interview.questions > 0)) && (
+        <section className="sheet sheet-base">
+          <div className="container">
+            {s.showProjectsOnHome && s.navProjects && home.projects.length > 0 && (
+              <>
+                <Head kicker="Projects" note="Open-source kits and things I build in public." link={{ href: "/projects", label: "All projects" }}>
+                  Built in <span className="serif">public</span>
+                </Head>
+                <div className="grid grid-3">{home.projects.map((p) => <ProjectCard key={p.id} p={p} />)}</div>
+              </>
+            )}
+
+            {s.showInterviewOnHome && s.navInterview && home.interview.questions > 0 && (
+              <Link className="quiz-banner" href="/interview">
+                <span className="quiz-banner-num">{home.interview.questions}</span>
+                <span>
+                  <span className="kicker"><span className="dot" />Free interview prep</span>
+                  <strong>Ready for your next <span className="serif">interview?</span></strong>
+                  <span className="muted">{home.interview.questions} questions across {home.interview.topics} topics, with explanations and a learning path.</span>
+                </span>
+                <span className="btn btn-primary">Start the quiz <span className="arr">→</span></span>
+              </Link>
+            )}
+
+            {s.showToolsOnHome && home.tools.length > 0 && (
+              <div className="toolbelt">
+                <Head kicker="Toolkit" link={{ href: "/resources", label: `All ${home.toolCount} tools` }}>The <span className="serif">tools</span> I create with</Head>
+                <div className="toolbelt-grid">
+                  {home.tools.map((t) => (
+                    <a key={t.id} className="tool-tile" href={t.url ?? "#"} target="_blank" rel="noopener">
+                      <span className="tool-icon">{t.icon}</span>
+                      <strong>{t.name}</strong>
+                      <span>{t.category}</span>
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
           </div>
-          <div className="hero-card">
-            <div className="float-chip a"><span className="ico">⚡</span><div><b>Native AOT</b><span>faster cold starts</span></div></div>
-            <div className="code-window">
-              <div className="code-bar"><span /><span /><span /><em>Program.cs</em><em>learn.http</em></div>
-              <pre><code className="language-csharp">{CODE}</code></pre>
-            </div>
-            <div className="float-chip b"><span className="ico">✦</span><div><b>{counts.posts} articles</b><span>written from real work</span></div></div>
-            <div className="hero-author">
-              {s.authorPhoto && <img src={s.authorPhoto} alt={s.authorName} />}
-              <div><strong>{s.authorName}</strong><span className="muted small">{s.authorTitle}</span></div>
-              {s.location && <span className="handle"><span className="dot" />{s.location}</span>}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {topics.length > 0 && (
-        <div className="marquee" aria-hidden="true">
-          <div className="marquee-track">{[...topics, ...topics].map((t, i) => <span key={i}>{t}</span>)}</div>
-        </div>
+        </section>
       )}
 
-      {stats.length > 0 && <section className="container" style={{ marginTop: "clamp(3rem,6vw,5rem)" }}><Stats items={stats} /></section>}
-
-      {sp && (
-        <section className="container section">
-          <SectionHead num={next()}>Latest <span className="serif">deep dive</span></SectionHead>
-          <Link className="spotlight card" href={`/blog/${sp.slug}`}>
-            {sp.coverImage && <img src={sp.coverImage} alt="" />}
-            <div className="spotlight-body">
-              <div className="meta">
-                {sp.category && <span className="chip" style={{ "--chip": sp.category.color } as React.CSSProperties}>{sp.category.name}</span>}
-                <span>{formatDate(sp.publishedAt)}</span><span>·</span><span>{sp.readMinutes} min read</span>
+      {/* ── 6 · Free download, kind words, why free (paper) ───── */}
+      {((home.freebie && s.navNewsletter) || (s.showTestimonials && home.testimonials.length > 0) || (s.showWhyFree && s.whyFreeText)) && (
+        <section className="sheet sheet-alt">
+          <div className="container">
+            {home.freebie && s.navNewsletter && <FreebieCta f={home.freebie} source="home-download" />}
+            {s.showTestimonials && home.testimonials.length > 0 && (
+              <div style={{ marginTop: "clamp(3rem,7vw,6rem)" }}>
+                <Head kicker="Readers">Kind <span className="serif">words</span></Head>
+                <div className="grid grid-3">{home.testimonials.map((t) => <Quote key={t.id} t={t} />)}</div>
               </div>
-              <h3>{sp.title}</h3>
-              <p>{sp.excerpt}</p>
-              <span className="link-arrow">Read the article →</span>
-            </div>
-          </Link>
-        </section>
-      )}
-
-      {home.courses.length > 0 && s.navCourses && (
-        <section className="container section">
-          <SectionHead num={next()} link={{ href: "/courses", label: "All courses →" }}>Learn by <span className="serif">building</span></SectionHead>
-          <div className={home.courses.length >= 3 ? "bento" : "grid grid-2"}>
-            {home.courses.map((c) => <CourseCard key={c.id} c={c} />)}
+            )}
+            {s.showWhyFree && s.whyFreeText && (
+              <blockquote className="manifesto">
+                <span className="kicker"><span className="dot" />{s.whyFreeTitle}</span>
+                <p>{s.whyFreeText.split(/\s+/).map((w, i) => <span key={i} className="lw">{w} </span>)}</p>
+                <cite>— {s.authorName}</cite>
+              </blockquote>
+            )}
           </div>
         </section>
       )}
 
-      <section className="container section">
-        <SectionHead num={next()} link={{ href: "/blog", label: `All ${counts.posts} articles →` }}>Fresh from the <span className="serif">blog</span></SectionHead>
-        <div className="grid grid-3">{home.recent.map((p) => <PostCard key={p.id} p={p} />)}</div>
-      </section>
-
-      <section className="container section">
-        <div className="about-strip card">
-          {s.authorPhoto && <img src={s.authorPhoto} alt={s.authorName} />}
-          <div>
-            <div className="eyebrow">The person behind the code</div>
-            <h2>Hi, I&apos;m {first}. I build things with <span className="serif">.NET</span> — and write down what I learn.</h2>
-            <p>{s.authorShortBio}</p>
-            <div className="badges">{lines(s.authorBadges).map((b) => <span key={b} className="chip chip-soft">{b}</span>)}</div>
-            <div className="row-gap">
-              <Link className="btn btn-primary btn-sm" href="/about">More about me <span className="arr">→</span></Link>
-              <Link className="btn btn-ghost btn-sm" href="/contact">Work with me</Link>
-            </div>
-            <Social s={s} />
-          </div>
-        </div>
-      </section>
-
-      {s.showToolsOnHome && home.tools.length > 0 && (
-        <section className="container section">
-          <SectionHead num={next()} link={{ href: "/resources", label: "All resources →" }}>The <span className="serif">toolkit</span> I create with</SectionHead>
-          <div className="grid grid-3">{home.tools.map((t) => <ToolCard key={t.id} t={t} />)}</div>
-        </section>
-      )}
-
-      {s.showTestimonials && home.testimonials.length > 0 && (
-        <section className="container section">
-          <SectionHead num={next()}>Kind <span className="serif">words</span></SectionHead>
-          <div className="grid grid-3">{home.testimonials.map((t) => <Quote key={t.id} t={t} />)}</div>
-        </section>
-      )}
-
+      {/* ── 7 · Newsletter (ink) ──────────────────────────────── */}
       {s.navNewsletter && (
-        <section className="container section">
-          <div className="cta-band">
-            <div>
-              <div className="eyebrow">{s.newsletterName} · {s.newsletterSchedule}</div>
-              <h2>One email. Every week. <span className="serif">Zero fluff.</span></h2>
-              <p>{s.newsletterPitch}</p>
-              <div className="badges">{csv(s.newsletterTopics).slice(0, 6).map((t) => <span key={t} className="chip chip-soft">{t}</span>)}</div>
-            </div>
-            <div>
-              <SubscribeForm source="home-band" />
-              <p className="small" style={{ marginTop: ".9rem" }}>No spam. One-click unsubscribe.</p>
-            </div>
+        <section className="sheet sheet-base sheet-last">
+          <div className="container finale">
+            <LogoMark size={88} className="finale-mark" />
+            <div className="kicker"><span className="dot" />{s.newsletterName} · {s.newsletterSchedule}</div>
+            <h2 className="mega mega-sm">One email. Every week. <span className="serif hl">Zero fluff.</span></h2>
+            <p className="hero2-lead">{s.newsletterPitch}</p>
+            <div className="hero2-sub"><SubscribeForm source="home-band" /><p>No spam. One-click unsubscribe.</p></div>
+            {format.length > 0 && (
+              <ol className="issue-anatomy">
+                {format.map((x, i) => <li key={x.title}><span>{String(i + 1).padStart(2, "0")}</span><strong>{x.title}</strong><em>{x.text}</em></li>)}
+              </ol>
+            )}
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }

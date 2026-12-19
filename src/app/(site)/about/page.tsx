@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { api, getSite } from "@/lib/api";
-import type { Faq, Stat } from "@/lib/types";
+import type { Faq, Stat, ToolGroup } from "@/lib/types";
 import { lines } from "@/lib/format";
-import { FaqList, Social, Stats } from "@/components/Bits";
+import { FaqList, BookCall, Social, Stats } from "@/components/Bits";
 
-interface AboutPayload { html: string; stats: Stat[]; topics: { name: string; url: string }[]; faqs: Faq[] }
+interface AboutPayload { timeline: { year: string; text: string }[]; toolkit: ToolGroup[]; html: string; stats: Stat[]; topics: { name: string; url: string }[]; faqs: Faq[] }
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings: s } = await getSite();
@@ -25,11 +25,29 @@ export default async function About() {
           <h1>{firstName}{lastName && <><br /><span className="serif">{lastName}</span></>}</h1>
           <p className="lead">{s.authorTitle}{s.location ? ` · ${s.location}` : ""}</p>
           <div className="badges">{lines(s.authorBadges).map((b) => <span key={b} className="chip chip-soft">{b}</span>)}</div>
-          <Social s={s} />
+          <div className="row-gap" style={{ marginTop: "1rem" }}><BookCall s={s} className="btn btn-primary" /><Social s={s} /></div>
         </div>
       </section>
       {d.stats.length > 0 && <section className="container"><Stats items={d.stats} /></section>}
       <section className="container section narrow"><div className="prose" dangerouslySetInnerHTML={{ __html: d.html }} /></section>
+      {d.timeline.length > 0 && (
+        <section className="container section narrow">
+          <div className="section-head"><h2>The <span className="serif">journey</span> so far</h2></div>
+          <ol className="timeline">{d.timeline.map((t) => <li key={t.year + t.text}><span className="year">{t.year}</span><p>{t.text}</p></li>)}</ol>
+        </section>
+      )}
+      {d.toolkit.length > 0 && (
+        <section className="container section">
+          <div className="section-head"><h2>My <span className="serif">AI toolkit</span></h2><Link className="link-arrow" href="/resources">All tools →</Link></div>
+          <p className="muted" style={{ marginBottom: "1.25rem" }}>The open-source tools I use to write, record, animate and ship content.</p>
+          {d.toolkit.map((g) => (
+            <div key={g.name} className="toolkit-group">
+              <h3 className="eyebrow">{g.name}</h3>
+              <div className="toolkit-chips">{g.items.map((t) => <a key={t.id} className="chip chip-soft" href={t.url ?? "#"} target="_blank" rel="noopener" title={t.description ?? undefined}>{t.icon} {t.name}</a>)}</div>
+            </div>
+          ))}
+        </section>
+      )}
       {d.topics.length > 0 && (
         <section className="container section">
           <div className="section-head"><h2>Topics I write about</h2></div>

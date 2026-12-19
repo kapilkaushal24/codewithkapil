@@ -11,11 +11,19 @@ interface Dashboard {
   recentSubscribers: { id: number; email: string; confirmed: boolean; createdAt: string }[];
   topPosts: { id: number; title: string; views: number }[];
   growth: { day: string; count: number }[];
-  smtpMissing: boolean; mustChangePassword: boolean;
+  smtpMissing: boolean; emailProvider: "resend" | "smtp" | null; mustChangePassword: boolean;
 }
 
 export default function DashboardPage() {
   const [d, setD] = useState<Dashboard | null>(null);
+  const [test, setTest] = useState<{ ok: boolean; message: string } | null>(null);
+  const [testing, setTesting] = useState(false);
+  const sendTest = async () => {
+    setTesting(true); setTest(null);
+    try { setTest(await adminFetch<{ ok: boolean; message: string }>("/api/admin/email/test", { method: "POST" })); }
+    catch { setTest({ ok: false, message: "The test could not be sent." }); }
+    finally { setTesting(false); }
+  };
   useEffect(() => { document.title = "Dashboard · Admin"; adminFetch<Dashboard>("/api/admin/dashboard").then(setD).catch(() => {}); }, []);
   if (!d) return <p className="muted">Loading…</p>;
   const max = Math.max(1, ...d.growth.map((g) => g.count));
@@ -31,7 +39,10 @@ export default function DashboardPage() {
         </div>
       </div>
       {d.mustChangePassword && <div className="alert alert-warn">The admin account still uses its starting password. <Link href="/admin/account">Change it now →</Link></div>}
-      {d.smtpMissing && <div className="alert alert-info">Email isn&apos;t set up yet, so confirmation emails and newsletters are written to the server (function) log instead of being sent. <Link href="/admin/content/settings/1#g-email-smtp">Add SMTP settings →</Link></div>}
+      {d.smtpMissing
+        ? <div className="alert alert-warn">Email isn&apos;t set up yet, so no emails go out: new subscribers are confirmed straight away and newsletters can&apos;t be sent. The quickest fix is a free Resend API key (resend.com). <Link href="/admin/content/settings/1#g-email-smtp">Set up email →</Link></div>
+        : <div className="alert alert-info row-gap">Email is sent through {d.emailProvider === "resend" ? "Resend" : "SMTP"}. <button className="btn btn-ghost btn-sm" onClick={sendTest} disabled={testing}>{testing ? "Sending…" : "Send me a test email"}</button></div>}
+      {test && <div className={`alert ${test.ok ? "alert-info" : "alert-warn"}`} role="status">{test.message}</div>}
 
       <div className="kpis">
         <Link className="card kpi" href="/admin/content/posts"><span>Published posts</span><strong>{d.posts}</strong><em>{d.drafts} drafts</em></Link>

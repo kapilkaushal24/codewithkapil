@@ -3,37 +3,86 @@ import nodemailer from "nodemailer";
 import type { Settings } from "./site";
 import { escapeHtml } from "./util";
 
-export function mailer(s: Settings) {
-  if (!s.smtpHost || !s.smtpFrom) return null;
-  const transport = nodemailer.createTransport({
-    host: s.smtpHost,
-    port: s.smtpPort || 587,
-    secure: s.smtpSsl || s.smtpPort === 465,
-    auth: s.smtpUser ? { user: s.smtpUser, pass: s.smtpPassword ?? "" } : undefined,
-    pool: true,
-  });
-  return {
-    async send(to: string, subject: string, html: string) {
-      try {
-        await transport.sendMail({ from: { name: s.siteName, address: s.smtpFrom! }, to, subject, html });
-        return true;
-      } catch (err) {
-        console.error(`[email] Could not send to ${to}:`, err);
+/*
+ * Email goes out through the first service that is set up:
+ *   1. Resend (free tier: 3,000 emails a month) — RESEND_API_KEY, or the key in Settings → Email.
+ *   2. SMTP (Gmail app password, Brevo, Zoho…) — SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASSWORD, or Settings → Email.
+ * Environment variables win over the admin settings, so secrets can stay out of the database.
+ * With neither, nothing is sent and the email is written to the server log.
+ */
+const env = (k: string) => process.env[k]?.trim() || null;
+
+function config(s: Settings) {
+  const from = env("EMAIL_FROM") ?? s.smtpFrom ?? null;
+  const resendKey = env("RESEND_API_KEY") ?? s.resendApiKey ?? null;
+  const host = env("SMTP_HOST") ?? s.smtpHost ?? null;
+  const port = Number(env("SMTP_PORT") ?? s.smtpPort ?? 587) || 587;
+  const user = env("SMTP_USER") ?? s.smtpUser ?? null;
+  const pass = env("SMTP_PASSWORD") ?? s.smtpPassword ?? "";
+  // Resend lets you test from its shared address before your domain is verified
+  if (resendKey) return { kind: "resend" as const, resendKey, from: from ?? "onboarding@resend.dev" };
+  if (host) return { kind: "smtp" as const, host, port, user, pass, secure: s.smtpSsl || port === 465, from: from ?? user };
+  return null;
+}
+
+/** Which email service is in use, or null when email isn't set up. */
+export function emailProvider(s: Settings): "resend" | "smtp" | null {
+  const c = config(s);
+  return c && c.from ? c.kind : null;
+}
+
+export interface Mailer { send(to: string, subject: string, html: string): Promise<boolean>; lastError: string | null; close(): void }
+
+export function mailer(s: Settings): Mailer | null {
+  const c = config(s);
+  if (!c || !c.from) return null;
+  const from = { name: s.siteName, address: c.from };
+
+  if (c.kind === "resend") {
+    const m: Mailer = {
+      lastError: null,
+      async send(to, subject, html) {
+        try {
+          const res = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${c.resendKey}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ from: `${from.name} <${from.address}>`, to: [to], subject, html }),
+          });
+          if (res.ok) return true;
+          m.lastError = `Resend said ${res.status}: ${(await res.text()).slice(0, 300)}`;
+        } catch (err) { m.lastError = (err as Error).message; }
+        console.error(`[email] Could not send to ${to}: ${m.lastError}`);
         return false;
-      }
+      },
+      close() {},
+    };
+    return m;
+  }
+
+  const transport = nodemailer.createTransport({
+    host: c.host, port: c.port, secure: c.secure, pool: true,
+    auth: c.user ? { user: c.user, pass: c.pass } : undefined,
+  });
+  const m: Mailer = {
+    lastError: null,
+    async send(to, subject, html) {
+      try { await transport.sendMail({ from, to, subject, html }); return true; }
+      catch (err) { m.lastError = (err as Error).message; console.error(`[email] Could not send to ${to}:`, err); return false; }
     },
     close: () => transport.close(),
   };
+  return m;
 }
 
-/** Sends one email, or logs it when SMTP is not set up yet. */
-export async function sendEmail(s: Settings, to: string, subject: string, html: string) {
+/** Sends one email, or logs it when email is not set up yet. Returns the error text on failure. */
+export async function sendEmail(s: Settings, to: string, subject: string, html: string): Promise<{ ok: boolean; error?: string }> {
   const m = mailer(s);
   if (!m) {
-    console.warn(`[email] SMTP is not configured. Email to ${to} with subject '${subject}' was not sent. Body:\n${html}`);
-    return false;
+    console.warn(`[email] Email is not set up. Email to ${to} with subject '${subject}' was not sent. Body:\n${html}`);
+    return { ok: false, error: "Email isn't set up yet." };
   }
-  try { return await m.send(to, subject, html); } finally { m.close(); }
+  try { const ok = await m.send(to, subject, html); return ok ? { ok } : { ok, error: m.lastError ?? "Unknown error" }; }
+  finally { m.close(); }
 }
 
 export const wrapEmail = (s: Settings, bodyHtml: string, footerHtml = "") => `

@@ -45,7 +45,7 @@ export default function Media() {
         <input type="file" multiple disabled={busy} aria-label="Choose files to upload" onChange={(e) => { if (e.target.files) upload(e.target.files); e.target.value = ""; }} />
         {busy && <span className="muted small">Uploading…</span>}
       </div>
-      <p className="muted small">Click “Copy URL” and paste it into any image field, or into Markdown as <code>![alt](url)</code>. Built-in images live in the project's <code>public/images</code> folder.</p>
+      <p className="muted small">Click “Copy URL” and paste it into any image field, or into Markdown as <code>![alt](url)</code>. Built-in images live in the project&apos;s <code>public/images</code> folder.</p>
       {files && files.length === 0 && <div className="card empty"><h3>No uploads yet</h3><p className="muted">Drop a file above to add the first one.</p></div>}
       <div className="media-grid">
         {files?.map((f) => (

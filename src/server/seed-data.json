@@ -57,11 +57,11 @@
    "contactEmail": null,
    "contactResponseNote": "I usually reply within two working days.",
    "contactIntents": "Sponsorship,Consulting,Collaboration,Suggest a topic,Just saying hi",
-   "linkedInUrl": null,
-   "gitHubUrl": null,
+   "linkedInUrl": "https://www.linkedin.com/in/kapilkaushal24/",
+   "gitHubUrl": "https://github.com/kapilkaushal24",
    "youTubeUrl": null,
-   "xUrl": null,
-   "instagramUrl": null,
+   "xUrl": "https://x.com/kapilkaushall",
+   "instagramUrl": "https://www.instagram.com/kapilkaushal.vlogs",
    "tipJarUrl": null,
    "siteUrl": "",
    "metaDescription": "Code with Kapil — practical articles, free courses and a weekly newsletter on .NET, AI, Azure and DevOps.",
@@ -75,7 +75,20 @@
    "smtpPassword": null,
    "smtpFrom": null,
    "smtpSsl": true,
-   "notifyOnContact": true
+   "notifyOnContact": true,
+   "whyFreeTitle": "Why is everything free?",
+   "whyFreeText": "I learned most of what I know from people who shared their work for free. This site is my way of paying that forward. Sponsors who build tools I would recommend anyway keep the lights on, and the newsletter lets me hear what you want to learn next.",
+   "startHere": "New to ASP.NET Core? | Start with the Web API course and build a real API from the first endpoint to Azure. | /courses/aspnet-core-web-api-zero-to-production\nAdding AI to a .NET app? | Read the AI articles first, then try the interview quiz on AI basics. | /blog?category=ai\nPreparing for interviews? | Practise with the free quiz: .NET, EF Core, Azure, AI and DevOps questions with explanations. | /interview",
+   "interviewIntro": "Practise for .NET, Azure and AI interviews with free questions. Pick a topic, answer, and read why the right answer is right.",
+   "projectsIntro": "Open-source kits, sample apps and the things I build in public.",
+   "newsletterFormat": "One real problem | A bug, design question or production issue I hit that week.\nThe fix, with code | The solution you can paste and adapt.\nOne tool worth trying | Something that saved me time, often open source or AI.\nOne link worth reading | The best article or video I found that week.",
+   "aboutTimeline": "",
+   "articleSponsorOn": true,
+   "articleSponsorName": "",
+   "articleSponsorLogo": null,
+   "articleSponsorText": "",
+   "articleSponsorUrl": null,
+   "topmateUrl": "https://topmate.io/kapil_kaushal"
   }
  ],
  "categories": [
@@ -110,6 +123,14 @@
    "description": "Patterns, messaging, resilience and system design.",
    "color": "#f59e0b",
    "sortOrder": 4
+  },
+  {
+   "id": 5,
+   "name": "Career & Leadership",
+   "slug": "career-leadership",
+   "description": "Growing as an engineer: ownership, learning and leading without the title.",
+   "color": "#c8f560",
+   "sortOrder": 5
   }
  ],
  "posts": [
@@ -260,7 +281,7 @@
    "title": "ASP.NET Core 10 Web API: Zero to Production",
    "slug": "aspnet-core-web-api-zero-to-production",
    "summary": "Build a real REST API step by step — endpoints, EF Core, auth, testing, Docker and deployment to Azure.",
-   "description": "A hands-on path from your first endpoint to a production-ready API. Every lesson builds on the last, and the source code for each step is on GitHub.",
+   "description": "A hands-on path from your first endpoint to a production-ready API. A new lesson comes out every week, each one building on the last, starting with the basics.",
    "coverImage": "/images/posts/dotnet1.png",
    "outcomes": "Design clean REST endpoints with Minimal APIs\nPersist data with EF Core 10 and migrations\nSecure APIs with JWT and authorization policies\nAdd validation, logging and global error handling\nWrite unit and integration tests\nContainerise with Docker and deploy to Azure",
    "prerequisites": "Basic C# knowledge\n.NET 10 SDK and an editor (VS Code, Rider or Visual Studio)",
@@ -272,7 +293,8 @@
    "hours": 20,
    "sourceCodeUrl": null,
    "techTag": ".NET 10",
-   "sortOrder": 1
+   "sortOrder": 1,
+   "categoryId": 1
   },
   {
    "id": 2,
@@ -291,7 +313,8 @@
    "hours": 8,
    "sourceCodeUrl": null,
    "techTag": "Docker · AKS",
-   "sortOrder": 2
+   "sortOrder": 2,
+   "categoryId": 3
   },
   {
    "id": 3,
@@ -310,7 +333,8 @@
    "hours": 0,
    "sourceCodeUrl": null,
    "techTag": "Microsoft.Extensions.AI",
-   "sortOrder": 3
+   "sortOrder": 3,
+   "categoryId": 2
   },
   {
    "id": 4,
@@ -329,7 +353,8 @@
    "hours": 0,
    "sourceCodeUrl": null,
    "techTag": "Azure",
-   "sortOrder": 4
+   "sortOrder": 4,
+   "categoryId": 3
   }
  ],
  "modules": [
@@ -366,12 +391,12 @@
   {
    "id": 1,
    "moduleId": 1,
-   "title": "Welcome & what we will build",
-   "slug": "welcome",
-   "summary": "The project, the stack and how to get the most out of this course.",
-   "content": "Welcome! In this course we build **TaskFlow**, a task-management API, and take it all the way to production.\n\n## What you need\n\n- .NET 10 SDK\n- An editor\n- Docker Desktop (later modules)\n\n## How lessons work\n\nEach lesson has a short explanation, code you can type along with, and a checkpoint. Mark a lesson complete to track your progress.",
+   "title": "ASP.NET Core 10 Web API basics: your first API",
+   "slug": "aspnet-core-web-api-basics",
+   "summary": "What a Web API is, how ASP.NET Core 10 runs one, and how to create, run and call your first GET and POST endpoints.",
+   "content": "Welcome to the course! Over the coming weeks we'll build **TaskFlow**, a small task-management API, and take it all the way from an empty folder to production on Azure. A new lesson comes out every week.\n\nThis first lesson covers the basics: what a Web API actually is, how ASP.NET Core 10 runs one, and how to create, run and call your first endpoints. No prior ASP.NET experience needed, just some C#.\n\n## What is a Web API?\n\nA Web API is a program that other programs talk to over HTTP. A mobile app, a React front end or another service sends a **request**, and your API sends back a **response**, usually as JSON.\n\nEvery request has four parts you'll use constantly:\n\n| Part | Example | What it means |\n|---|---|---|\n| Method | `GET`, `POST`, `PUT`, `DELETE` | What you want to do |\n| Path | `/tasks/42` | Which resource you mean |\n| Headers | `Content-Type: application/json` | Extra information about the request |\n| Body | `{ \"title\": \"Write lesson 2\" }` | The data you send (for `POST`/`PUT`) |\n\nThe response comes back with a **status code** that tells the caller what happened: `200 OK`, `201 Created`, `400 Bad Request`, `404 Not Found`, `500 Internal Server Error`.\n\n**REST** is simply a convention for designing these URLs: nouns for resources (`/tasks`), HTTP methods for actions, and status codes for outcomes.\n\n```http\nGET    /tasks        → list tasks\nGET    /tasks/42     → one task\nPOST   /tasks        → create a task\nPUT    /tasks/42     → update it\nDELETE /tasks/42     → delete it\n```\n\n## Why ASP.NET Core 10?\n\n- **.NET 10 is an LTS release**, supported for three years, so it's a safe choice for real projects.\n- It's one of the fastest web frameworks available, and it runs on Windows, Linux and macOS (and in containers).\n- **Minimal APIs** let you write an endpoint in one line, and they scale to large apps when you organise them well (we'll do that later in the course).\n- OpenAPI documentation is **built in**. In .NET 10 it produces OpenAPI 3.1 by default.\n\n## Step 1: install the tools\n\n1. Install the **.NET 10 SDK** from [dot.net](https://dot.net).\n2. Pick an editor: VS Code with the C# Dev Kit, JetBrains Rider or Visual Studio 2026.\n3. Check the install:\n\n```bash\ndotnet --version\n# 10.0.xxx\n```\n\n## Step 2: create the project\n\n```bash\ndotnet new webapi -n TaskFlow.Api\ncd TaskFlow.Api\n```\n\nThe `webapi` template creates a Minimal API project. (Add `--use-controllers` if you ever want the controller style instead; we'll compare the two in a later lesson.)\n\n## Step 3: a quick tour of the files\n\n| File | What it does |\n|---|---|\n| `Program.cs` | The whole app: services, middleware and endpoints |\n| `TaskFlow.Api.csproj` | Target framework (`net10.0`) and NuGet packages |\n| `appsettings.json` | Configuration such as logging and connection strings |\n| `Properties/launchSettings.json` | Local URLs and environment (`Development`) |\n| `TaskFlow.Api.http` | Ready-made requests you can send from your editor |\n\nOpen `Program.cs`. Stripped of the sample weather code, it looks like this:\n\n```csharp\nvar builder = WebApplication.CreateBuilder(args);\n\n// 1. Register services (dependency injection)\nbuilder.Services.AddOpenApi();\n\nvar app = builder.Build();\n\n// 2. Configure the request pipeline (middleware)\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi(); // serves /openapi/v1.json\n}\n\napp.UseHttpsRedirection();\n\n// 3. Map endpoints\napp.MapGet(\"/\", () => \"TaskFlow API is running\");\n\napp.Run();\n```\n\nThat's the shape of every ASP.NET Core app: **register services → build → configure the pipeline → map endpoints → run**. Remember these four steps; every lesson adds to one of them.\n\n## Step 4: run it\n\n```bash\ndotnet run\n```\n\nThe console prints the URLs, for example `http://localhost:5123`. Open it in your browser and you'll see `TaskFlow API is running`. Then open `/openapi/v1.json` to see the OpenAPI document ASP.NET Core generated for you.\n\nTip: use `dotnet watch` instead of `dotnet run` while you work. It restarts the app every time you save.\n\n## Step 5: your first real endpoints\n\nLet's add a tiny in-memory task list. Replace the endpoint section of `Program.cs` with:\n\n```csharp\nvar tasks = new List<TaskItem>\n{\n    new(1, \"Set up the project\", true),\n    new(2, \"Write the first endpoints\", false),\n};\n\napp.MapGet(\"/tasks\", () => tasks);\n\napp.MapGet(\"/tasks/{id:int}\", (int id) =>\n    tasks.FirstOrDefault(t => t.Id == id) is { } task\n        ? Results.Ok(task)\n        : Results.NotFound());\n\napp.MapPost(\"/tasks\", (CreateTask input) =>\n{\n    if (string.IsNullOrWhiteSpace(input.Title))\n        return Results.BadRequest(\"Title is required.\");\n\n    var task = new TaskItem(tasks.Count + 1, input.Title, false);\n    tasks.Add(task);\n    return Results.Created($\"/tasks/{task.Id}\", task);\n});\n\napp.Run();\n\nrecord TaskItem(int Id, string Title, bool IsDone);\nrecord CreateTask(string Title);\n```\n\nWhat's happening here:\n\n- **Route parameters**: `{id:int}` in the path is bound to the `int id` parameter, and the `:int` constraint rejects anything that isn't a number.\n- **Model binding**: in the `POST`, ASP.NET Core reads the JSON body and turns it into a `CreateTask` record for you.\n- **Results**: `Results.Ok`, `Results.NotFound`, `Results.BadRequest` and `Results.Created` set the right status code. `201 Created` also sends a `Location` header pointing to the new task.\n- **JSON**: returning a C# object serialises it to JSON automatically (camelCase by default).\n\n> The list lives in memory, so it resets every time the app restarts. That's fine for now; in the EF Core module we'll store tasks in a real database.\n\n## Step 6: call your API\n\nOpen `TaskFlow.Api.http` and replace its contents with:\n\n```http\n@api = http://localhost:5123\n\nGET {{api}}/tasks\n\n###\nGET {{api}}/tasks/1\n\n###\nPOST {{api}}/tasks\nContent-Type: application/json\n\n{ \"title\": \"Learn ASP.NET Core basics\" }\n```\n\nUse your own port, then click **Send Request** above each request (VS Code, Rider and Visual Studio all support `.http` files). Try `GET /tasks/99` to see a `404`, and post an empty title to see the `400`.\n\nPrefer a UI? Add the free Scalar package and you'll get interactive docs at `/scalar`:\n\n```bash\ndotnet add package Scalar.AspNetCore\n```\n\n```csharp\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi();\n    app.MapScalarApiReference(); // then open /scalar\n}\n```\n\n## Checkpoint\n\nYou should now be able to:\n\n- explain what a request, a response and a status code are;\n- create and run an ASP.NET Core 10 Web API project;\n- describe the four steps in `Program.cs`;\n- write `GET` and `POST` endpoints that return the right status codes;\n- call them from a `.http` file.\n\n## Next week\n\nLesson 2 turns this single file into a clean project structure: grouping endpoints with `MapGroup`, moving them out of `Program.cs`, and adding validation. Subscribe to the newsletter to get it the day it comes out.\n",
    "videoUrl": null,
-   "durationMinutes": 5,
+   "durationMinutes": 25,
    "isPublished": true,
    "sortOrder": 1
   },
@@ -384,7 +409,7 @@
    "content": "## Create the project\n\n```bash\ndotnet new web -n TaskFlow.Api\ncd TaskFlow.Api\ndotnet run\n```\n\n## Return JSON\n\n```csharp\nvar app = WebApplication.Create(args);\napp.MapGet(\"/tasks\", () => new[] { new { Id = 1, Title = \"Learn Minimal APIs\" } });\napp.Run();\n```\n\nOpen `/tasks` in the browser — you just shipped an endpoint. 🎉",
    "videoUrl": null,
    "durationMinutes": 12,
-   "isPublished": true,
+   "isPublished": false,
    "sortOrder": 2
   },
   {
@@ -396,7 +421,7 @@
    "content": "Group endpoints with `MapGroup` and move each feature to its own file. See the article [Minimal APIs in .NET 10](/blog/minimal-apis-structure) for the full pattern.",
    "videoUrl": null,
    "durationMinutes": 10,
-   "isPublished": true,
+   "isPublished": false,
    "sortOrder": 3
   },
   {
@@ -408,7 +433,7 @@
    "content": "```bash\ndotnet add package Microsoft.EntityFrameworkCore.Sqlite\n```\n\n```csharp\npublic class TaskItem { public int Id { get; set; } public string Title { get; set; } = \"\"; public bool Done { get; set; } }\n\npublic class AppDb(DbContextOptions<AppDb> o) : DbContext(o)\n{\n    public DbSet<TaskItem> Tasks => Set<TaskItem>();\n}\n```",
    "videoUrl": null,
    "durationMinutes": 15,
-   "isPublished": true,
+   "isPublished": false,
    "sortOrder": 1
   },
   {
@@ -563,15 +588,70 @@
    "sortOrder": 4
   },
   {
+   "id": 11,
+   "name": "HyperFrames",
+   "description": "Write a video as HTML, CSS and animation, then render it to MP4. I use it for code walkthroughs and launch clips.",
+   "url": "https://github.com/heygen-com/hyperframes",
+   "category": "AI video & animation",
+   "icon": "🎞️",
+   "isFeatured": true,
+   "isActive": true,
+   "sortOrder": 5
+  },
+  {
+   "id": 12,
+   "name": "Remotion",
+   "description": "Make videos with React components. Great for repeatable intros, captions and data-driven clips.",
+   "url": "https://github.com/remotion-dev/remotion",
+   "category": "AI video & animation",
+   "icon": "⚛️",
+   "isFeatured": false,
+   "isActive": true,
+   "sortOrder": 6
+  },
+  {
+   "id": 13,
+   "name": "Cinetic",
+   "description": "A motion-design skill for coding agents: script, animate and cut a launch or explainer film from a short brief.",
+   "url": "https://github.com/Leonxlnx/cinetic",
+   "category": "Motion design",
+   "icon": "💫",
+   "isFeatured": true,
+   "isActive": true,
+   "sortOrder": 7
+  },
+  {
+   "id": 14,
+   "name": "motionmaxxing",
+   "description": "An agent skill that checks timing, easing and typography so AI-made motion looks designed, not default.",
+   "url": "https://github.com/Tejashmakwana/motionmaxxing",
+   "category": "Motion design",
+   "icon": "📈",
+   "isFeatured": false,
+   "isActive": true,
+   "sortOrder": 8
+  },
+  {
    "id": 5,
    "name": "MCP for Blender",
    "description": "Connects Blender to an LLM over MCP for prompt-driven 3D scenes.",
    "url": "https://github.com/ahujasid/mcp-for-blender",
-   "category": "AI video & animation",
+   "category": "3D & visuals",
    "icon": "🧊",
    "isFeatured": false,
    "isActive": true,
-   "sortOrder": 5
+   "sortOrder": 9
+  },
+  {
+   "id": 15,
+   "name": "3Dviz Pro Max",
+   "description": "An agent skill for interactive 3D scenes and visual explainers, with a catalogue of recipes to start from.",
+   "url": "https://github.com/viettranx/3dviz-pro-max",
+   "category": "3D & visuals",
+   "icon": "🌐",
+   "isFeatured": false,
+   "isActive": true,
+   "sortOrder": 10
   },
   {
    "id": 6,
@@ -582,7 +662,7 @@
    "icon": "🎙️",
    "isFeatured": true,
    "isActive": true,
-   "sortOrder": 6
+   "sortOrder": 11
   },
   {
    "id": 7,
@@ -593,7 +673,18 @@
    "icon": "🗣️",
    "isFeatured": false,
    "isActive": true,
-   "sortOrder": 7
+   "sortOrder": 12
+  },
+  {
+   "id": 16,
+   "name": "earshot",
+   "description": "Sound effects for coding agents: describe a sound in words and get a rendered take, all on your own CPU.",
+   "url": "https://github.com/Leonxlnx/earshot",
+   "category": "Voice & audio",
+   "icon": "🔊",
+   "isFeatured": false,
+   "isActive": true,
+   "sortOrder": 13
   },
   {
    "id": 8,
@@ -604,7 +695,7 @@
    "icon": "🔎",
    "isFeatured": true,
    "isActive": true,
-   "sortOrder": 8
+   "sortOrder": 14
   },
   {
    "id": 9,
@@ -615,7 +706,7 @@
    "icon": "🗂️",
    "isFeatured": false,
    "isActive": true,
-   "sortOrder": 9
+   "sortOrder": 15
   },
   {
    "id": 10,
@@ -626,7 +717,7 @@
    "icon": "📋",
    "isFeatured": false,
    "isActive": true,
-   "sortOrder": 10
+   "sortOrder": 16
   }
  ],
  "testimonials": [],
@@ -697,5 +788,473 @@
    "newTab": false,
    "sortOrder": 10
   }
- ]
+ ],
+ "projects": [
+  {
+   "id": 1,
+   "name": "Code with Kapil (this website)",
+   "summary": "The site you are on: React 19 and Next.js with a Node.js API, Postgres and a generated admin panel, hosted free on Netlify.",
+   "tags": "Next.js, React 19, Node.js, Postgres, Netlify",
+   "repoUrl": "https://github.com/kapilkaushal24/codewihkapil",
+   "demoUrl": "/",
+   "icon": "🌐",
+   "isFeatured": true,
+   "isActive": true,
+   "sortOrder": 1
+  },
+  {
+   "id": 2,
+   "name": "ASP.NET Core 10 Web API starter",
+   "summary": "The production-ready API template built step by step in the free course: minimal APIs, EF Core, auth and Azure deployment.",
+   "tags": ".NET 10, ASP.NET Core, EF Core, Azure",
+   "repoUrl": null,
+   "demoUrl": "/courses/aspnet-core-web-api-zero-to-production",
+   "icon": "🚀",
+   "isFeatured": true,
+   "isActive": true,
+   "sortOrder": 2
+  },
+  {
+   "id": 3,
+   "name": "AI content pipeline",
+   "summary": "How I turn one article into a newsletter issue, a LinkedIn post and a short video with open-source AI tools.",
+   "tags": "AI, Automation, Video",
+   "repoUrl": null,
+   "demoUrl": "/resources",
+   "icon": "🤖",
+   "isFeatured": true,
+   "isActive": true,
+   "sortOrder": 3
+  }
+ ],
+ "interviewQuestions": [
+  {
+   "id": 1,
+   "topic": ".NET",
+   "difficulty": "Beginner",
+   "question": "What is the main benefit of Native AOT for an ASP.NET Core API?",
+   "options": "Faster startup and smaller memory use\nAutomatic horizontal scaling\nHot reload in production\nBuilt-in database migrations",
+   "correctOption": 1,
+   "explanation": "Native AOT compiles to a self-contained native binary, so there is no JIT at startup. Cold starts are faster and memory use is lower, which matters for containers and serverless.",
+   "isActive": true,
+   "sortOrder": 1,
+   "learnUrl": null
+  },
+  {
+   "id": 2,
+   "topic": ".NET",
+   "difficulty": "Intermediate",
+   "question": "Which service lifetime creates one instance per HTTP request?",
+   "options": "Singleton\nScoped\nTransient\nStatic",
+   "correctOption": 2,
+   "explanation": "**Scoped** services live for one request. Singletons live for the whole app, and transient services are created every time they are resolved.",
+   "isActive": true,
+   "sortOrder": 2,
+   "learnUrl": null
+  },
+  {
+   "id": 3,
+   "topic": ".NET",
+   "difficulty": "Intermediate",
+   "question": "Why should you avoid `async void` methods?",
+   "options": "They are slower than async Task\nExceptions cannot be awaited or caught by the caller\nThey block the thread pool\nThey cannot use await",
+   "correctOption": 2,
+   "explanation": "An `async void` method cannot be awaited, so exceptions escape to the synchronisation context and can crash the process. Use `async Task` except for event handlers.",
+   "isActive": true,
+   "sortOrder": 3,
+   "learnUrl": null
+  },
+  {
+   "id": 4,
+   "topic": ".NET",
+   "difficulty": "Advanced",
+   "question": "What does `IAsyncEnumerable<T>` let an API endpoint do?",
+   "options": "Cache results automatically\nStream items to the client as they are produced\nRun queries in parallel\nRetry failed requests",
+   "correctOption": 2,
+   "explanation": "ASP.NET Core streams an `IAsyncEnumerable<T>` result, so the client starts receiving items before the full list is ready and memory use stays flat.",
+   "isActive": true,
+   "sortOrder": 4,
+   "learnUrl": null
+  },
+  {
+   "id": 5,
+   "topic": "EF Core",
+   "difficulty": "Intermediate",
+   "question": "What does `AsNoTracking()` do in EF Core?",
+   "options": "Disables lazy loading\nSkips change tracking for read-only queries\nTurns off SQL logging\nPrevents SQL injection",
+   "correctOption": 2,
+   "explanation": "Read-only queries do not need change tracking. `AsNoTracking()` skips it, which saves memory and CPU.",
+   "isActive": true,
+   "sortOrder": 5,
+   "learnUrl": null
+  },
+  {
+   "id": 6,
+   "topic": "EF Core",
+   "difficulty": "Advanced",
+   "question": "How do you avoid the N+1 query problem when loading related data?",
+   "options": "Call SaveChanges more often\nUse Include or a projection with Select\nDisable migrations\nUse a singleton DbContext",
+   "correctOption": 2,
+   "explanation": "`Include` (or projecting with `Select`) loads related rows in the same query instead of one extra query per parent row.",
+   "isActive": true,
+   "sortOrder": 6,
+   "learnUrl": null
+  },
+  {
+   "id": 7,
+   "topic": "Azure",
+   "difficulty": "Beginner",
+   "question": "Which Azure service runs containers without managing servers and can scale to zero?",
+   "options": "Azure Virtual Machines\nAzure Container Apps\nAzure Storage\nAzure DNS",
+   "correctOption": 2,
+   "explanation": "Azure Container Apps runs containers on a managed platform, scales on HTTP traffic or events, and can scale to zero when idle.",
+   "isActive": true,
+   "sortOrder": 7,
+   "learnUrl": null
+  },
+  {
+   "id": 8,
+   "topic": "Azure",
+   "difficulty": "Intermediate",
+   "question": "Where should an app running in Azure get its secrets from?",
+   "options": "appsettings.json in the repository\nEnvironment variables committed to Git\nAzure Key Vault with a managed identity\nA shared text file",
+   "correctOption": 3,
+   "explanation": "Key Vault stores secrets centrally, and a managed identity lets the app read them without any password in code or config.",
+   "isActive": true,
+   "sortOrder": 8,
+   "learnUrl": null
+  },
+  {
+   "id": 9,
+   "topic": "AI",
+   "difficulty": "Beginner",
+   "question": "What is `IChatClient` from Microsoft.Extensions.AI?",
+   "options": "A UI chat component\nA common abstraction over different chat model providers\nA SignalR hub\nA logging provider",
+   "correctOption": 2,
+   "explanation": "`IChatClient` is one interface over OpenAI, Azure OpenAI, Ollama and others, so you can switch models without rewriting your code.",
+   "isActive": true,
+   "sortOrder": 9,
+   "learnUrl": null
+  },
+  {
+   "id": 10,
+   "topic": "AI",
+   "difficulty": "Intermediate",
+   "question": "What is retrieval-augmented generation (RAG)?",
+   "options": "Training a model from scratch\nAdding relevant documents to the prompt so answers use your data\nCompressing a model to run on a phone\nGenerating images from text",
+   "correctOption": 2,
+   "explanation": "RAG retrieves relevant chunks (usually with vector search) and adds them to the prompt, so the model answers from your own content.",
+   "isActive": true,
+   "sortOrder": 10,
+   "learnUrl": null
+  },
+  {
+   "id": 11,
+   "topic": "DevOps",
+   "difficulty": "Beginner",
+   "question": "What is the main purpose of a multi-stage Docker build?",
+   "options": "Run several apps in one container\nKeep build tools out of the final, smaller image\nSpeed up the network\nEncrypt the image",
+   "correctOption": 2,
+   "explanation": "The build stage has the SDK; the final stage copies only the published output onto a small runtime image.",
+   "isActive": true,
+   "sortOrder": 11,
+   "learnUrl": null
+  },
+  {
+   "id": 12,
+   "topic": "DevOps",
+   "difficulty": "Intermediate",
+   "question": "In a CI/CD pipeline, what should happen before a deployment to production?",
+   "options": "Nothing, deploy on every commit\nBuild, run the tests and deploy to a staging environment first\nDelete the old database\nDisable monitoring",
+   "correctOption": 2,
+   "explanation": "A safe pipeline builds once, runs the tests, deploys to staging, and only then promotes the same artifact to production.",
+   "isActive": true,
+   "sortOrder": 12,
+   "learnUrl": null
+  }
+ ],
+ "freebies": [
+  {
+   "id": 2,
+   "title": "100 Important .NET + AI Interview Questions (2027 edition)",
+   "slug": "dotnet-100-interview-questions",
+   "summary": "My interview preparation guide, written after 100+ real interviews: the 100 questions that matter most for .NET backend roles, each explained with the why, not just the definition. A free 102-page PDF.",
+   "includes": "C#, OOP, .NET and ASP.NET Core (Q1–Q30)\nWeb API, REST, SQL Server and query optimisation (Q31–Q50)\nEF Core, Dapper, microservices and system design (Q51–Q70)\nAzure and cloud (Q71–Q80)\nGenerative AI, LLMs, RAG and AI in .NET apps (Q81–Q95)\nReal-world scenario questions (Q96–Q100)",
+   "coverImage": "/images/free/100-interview-questions-cover.jpg",
+   "fileUrl": "/downloads/kapil-kaushal-100-net-ai-interview-questions-2027.pdf",
+   "buttonText": "Send me the 100 questions",
+   "isFeatured": true,
+   "isActive": true,
+   "sortOrder": 0
+  },
+  {
+   "id": 1,
+   "title": "The .NET Interview Cheat Sheet",
+   "slug": "dotnet-interview-cheat-sheet",
+   "summary": "24 questions developers get asked about C#, async, ASP.NET Core, EF Core, Azure and AI, with short answers you can remember. A free 4-page PDF.",
+   "includes": "Fundamentals: classes vs structs, records, IEnumerable vs IQueryable, Span<T>\nAsync: async void, deadlocks, ValueTask, cancellation\nASP.NET Core: DI lifetimes, middleware order, minimal APIs, rate limiting, Native AOT\nEF Core: N+1 queries, AsNoTracking, concurrency, bulk updates\nCloud, DevOps and AI: Key Vault, Docker, Container Apps, IChatClient, RAG",
+   "coverImage": null,
+   "fileUrl": "/downloads/dotnet-interview-cheat-sheet.pdf",
+   "buttonText": "Send me the cheat sheet",
+   "isFeatured": false,
+   "isActive": false,
+   "sortOrder": 1
+  }
+ ],
+ "linkedinPosts": [
+  {
+   "title": "Durable AI agents still need idempotent tools",
+   "slug": "durable-ai-agents-idempotency",
+   "excerpt": "An agent can remember every message and still repeat the same real-world action. Why durable state and idempotency keys belong together.",
+   "content": "An AI agent can remember every message and still repeat the same real-world action.\n\nImagine a support agent creates a ticket, then the caller times out before receiving the reply. The request is retried. Does the system return the existing ticket, or create another one?\n\nChat history alone cannot answer that. It records what was said, not whether the work finished.\n\n## What the Durable Task extension adds\n\nMicrosoft's Durable Task extension for Microsoft Agent Framework has reached GA for .NET. It stores execution progress outside the worker process, so a workflow can recover after a restart or scale-down. The extension supports stateful agents and multi-step durable orchestrations.\n\n## The failure window that's still yours\n\nOnce a turn is durably marked complete, the extension can recognise a retry without running that turn again. But there is still a failure window: if a tool creates the ticket and the process fails **before** that completion is recorded, the tool needs its own idempotency check.\n\n## My design checklist for side-effecting AI tools\n\n- Keep execution status separate from conversation history.\n- Give each write operation a stable idempotency key.\n- Test the failure window between a successful tool call and the durable checkpoint.\n- Log request, turn and operation IDs so recovery is traceable.\n\n> Durable state helps the workflow resume. Idempotency protects the system it calls. Retries need both.\n\n**Your turn:** which action in your AI workflow would be costly if a timeout caused it to run twice?\n\n*Source: [Engineering durable AI agents for production](https://devblogs.microsoft.com/agent-framework/engineering-durable-ai-agents-for-production-design-decisions-behind-ga/) (Microsoft DevBlogs).*\n",
+   "coverImage": "/images/posts/linkedin/durable-ai-workflows.jpg",
+   "categoryId": 2,
+   "tags": "AI Agents, Microsoft Agent Framework, Idempotency, Azure",
+   "series": "AI in production",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-10T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "C# 15 labeled break and continue: exit nested loops without flags",
+   "slug": "csharp-15-labeled-break-continue",
+   "excerpt": "A found flag just to exit a nested loop often hides intent. C# 15 lets you name the loop you want to leave.",
+   "content": "A `found` flag just to exit a nested loop is often a sign that the code is hiding its intent.\n\nC# 15 adds labeled `break` and `continue`, so you can name the enclosing loop you want to leave:\n\n```csharp\nouter: for (var row = 0; row < grid.Height; row++)\n{\n    for (var column = 0; column < grid.Width; column++)\n    {\n        if (grid[row, column].IsGoal)\n            break outer;\n    }\n}\n```\n\n`break outer` exits both loops. `continue outer` skips the remaining work for the current row and starts the next iteration of the outer loop.\n\n## Why it's better than a flag\n\nIt can replace a Boolean flag checked at multiple levels, or a `goto` used to jump past the loops. The benefit is not \"less code at any cost\". It is that the exit condition is visible exactly where it happens.\n\nThe payoff is clearest when the inner loop has several outcomes. A named exit lets a reviewer see whether a match ends one iteration or the entire search, without tracing a flag through the outer loop.\n\n## When I'd use it (and when I wouldn't)\n\nI'd use a labeled jump for a clear search or grid traversal where a match should end the whole scan. I wouldn't label every loop: named jumps add clarity when the target is meaningful, and too many labels make control flow harder to scan.\n\n## Version check\n\nC# 15 is the default language version for projects targeting `net11.0` with the .NET 11 SDK. If your project targets an older framework or pins `LangVersion`, check compiler support before using this syntax.\n\n**Your turn:** for nested-loop searches, what reads best on your team: a labeled exit, a helper method with an early return, or a flag?\n\n*Source: [What's new in C# 15](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15) (Microsoft Learn).*\n",
+   "coverImage": "/images/posts/linkedin/csharp15-labeled-loops.jpg",
+   "categoryId": 1,
+   "tags": "C# 15, .NET 11, Clean Code",
+   "series": "What's new in .NET",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-11T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": ".NET 10 exception handlers: when \"return true\" silences your diagnostics",
+   "slug": "dotnet-10-exception-handler-diagnostics",
+   "excerpt": "Your API can return a polished ProblemDetails response and still leave you without the log or metric you expected. A .NET 10 change worth testing.",
+   "content": "An API can return a polished `ProblemDetails` response and still leave your team without the diagnostic event you expected.\n\nHere's a .NET 10 behaviour worth checking before calling your exception handler \"done\".\n\n## What changed\n\nWhen an `IExceptionHandler` handles an exception and `TryHandleAsync` returns `true`, ASP.NET Core now **suppresses the middleware's diagnostics** for that exception by default. That includes the logs and metrics emitted by the exception-handling middleware. In .NET 8 and 9, the middleware emitted diagnostics whether the exception was handled or not.\n\nThe handler can still log deliberately. The important change is that you shouldn't assume the middleware will emit diagnostics just because an exception happened.\n\n```csharp\npublic sealed class OrderNotFoundHandler(ILogger<OrderNotFoundHandler> logger) : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(HttpContext http, Exception ex, CancellationToken ct)\n    {\n        if (ex is not OrderNotFoundException) return false;\n\n        http.Response.StatusCode = StatusCodes.Status404NotFound;\n        await http.Response.WriteAsJsonAsync(new ProblemDetails { Title = \"Order not found\", Status = 404 }, ct);\n        return true; // in .NET 10 the middleware stays quiet about this one\n    }\n}\n```\n\nTurning `OrderNotFoundException` into a safe 404 can be normal business flow. But if a handled exception signals an outage or a data-integrity issue, you may need a log or metric **before** returning `true`.\n\n## My API checklist\n\n- Map expected failures to intentional status codes and stable `ProblemDetails` responses.\n- Log unexpected failures once, at a deliberate boundary, and include a trace ID for investigation.\n- Keep stack traces, SQL details and internal messages out of client responses.\n- Decide which handled failures deserve a metric, even when they shouldn't be error logs.\n- Test both the response **and** the logs or metrics you expect. A 4xx or 5xx assertion alone won't catch a silent telemetry change.\n\n`return true` doesn't only shape the HTTP response. In .NET 10 it also affects what the exception-handling middleware emits, so make that choice part of your design and your tests.\n\n**Your turn:** if a request is handled successfully but you never see a diagnostic signal, is that expected behaviour or a monitoring gap?\n\n*Source: [Handle errors in ASP.NET Core](https://learn.microsoft.com/aspnet/core/fundamentals/error-handling) (Microsoft Learn).*\n",
+   "coverImage": "/images/posts/linkedin/dotnet-error-handling.jpg",
+   "categoryId": 1,
+   "tags": "ASP.NET Core, Error Handling, Observability, .NET 10",
+   "series": "What's new in .NET",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-11T13:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "Running open models beside your .NET app with vLLM and Aspire",
+   "slug": "open-models-vllm-dotnet-aspire",
+   "excerpt": "A new Microsoft sample wires vLLM, .NET and Aspire into a chat-over-your-documents app. What it gives you, and what self-hosting a model really costs.",
+   "content": "Open models are moving from \"interesting experiment\" to something a .NET team can run beside its app.\n\nA new Microsoft sample connects vLLM, .NET and Aspire to build an AI chat app over your own documents. It also shows a vision-language model reading scanned PDFs, then deploys the stack to Azure Container Apps serverless GPUs.\n\n## The practical flow\n\n- **Aspire** runs the .NET app and the vLLM service together.\n- **Microsoft.Extensions.AI** abstractions such as `IChatClient` and `IEmbeddingGenerator` keep the app code focused on the AI task.\n- **DocumentExtractionClient** turns document content into something the app can inspect and retrieve.\n- **vLLM** serves open models through an OpenAI-compatible API.\n\nThat gives teams more choice over which model to run and where inference happens.\n\n## What \"we host the model\" really means\n\nYou now own model versions, GPU capacity, startup time, throughput, monitoring and fallback behaviour. Serverless GPUs reduce some infrastructure friction; they don't remove the need to measure latency and cost under your own workload.\n\n## Evaluate the document path first\n\nFor a RAG system, I'd evaluate extraction before tuning prompts: can it preserve the tables, page context and text from the scans your users actually upload? If that step is unreliable, better embeddings won't recover the missing information.\n\nMy first experiment would compare one representative workload across three checkpoints:\n\n1. Extraction accuracy.\n2. End-to-end response time at expected concurrency.\n3. Cost per completed request.\n\nThen decide whether running an open model earns its operational complexity. Open models bring control and flexibility, and they're useful when those are real requirements, not just because self-hosting sounds appealing.\n\n**Your turn:** would you run an open model beside your .NET app, or keep inference managed?\n\n*Source: [vLLM + .NET + Aspire](https://devblogs.microsoft.com/dotnet/vllm-dotnet-aspire/) (.NET Blog).*\n",
+   "coverImage": "/images/posts/linkedin/open-models-dotnet-vllm.jpg",
+   "categoryId": 2,
+   "tags": "vLLM, .NET Aspire, RAG, Microsoft.Extensions.AI, Azure Container Apps",
+   "series": "AI in production",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-11T17:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "The Docker layer caching mistake every .NET developer makes",
+   "slug": "docker-layer-caching-dotnet",
+   "excerpt": "One line order in your Dockerfile took our builds from 3+ minutes to under 30 seconds. Copy the .csproj files first.",
+   "content": "I spent nearly three years writing .NET applications before anyone told me about Docker layer caching, and by then it was costing us 3+ minutes on every single build.\n\n## The wrong way\n\n```dockerfile\nCOPY . .\nRUN dotnet restore\nRUN dotnet build\n```\n\nEvery time **any** file changed, even a single comment, Docker invalidated the cache and re-ran `dotnet restore` from scratch. On a project with dozens of NuGet packages across multiple services, that's painful.\n\n## The fix that changed everything\n\n```dockerfile\n# Copy only the project files first\nCOPY MyProject/MyProject.csproj MyProject/\nCOPY MySharedLib/MySharedLib.csproj MySharedLib/\n\n# Restore once: cached until a dependency changes\nRUN dotnet restore\n\n# Then copy the source code\nCOPY . .\nRUN dotnet build\n```\n\nNow `dotnet restore` only re-runs when a `.csproj` actually changes. Code edits go straight to build. Our build times dropped from 3+ minutes to under 30 seconds.\n\n## Why it works\n\nThis is Docker's layer cache working exactly as designed. Each instruction creates a cached layer, and if nothing above it changed, the cache is reused. Put the things that change least (your dependency list) above the things that change most (your code).\n\nThe `.csproj`-first pattern is the single most impactful Docker optimisation for any .NET microservices project. I wish someone had shown me on day one.\n\n**Your turn:** what Docker lesson took you longest to learn?\n",
+   "coverImage": "/images/posts/linkedin/docker-layer-caching-dotnet.jpg",
+   "categoryId": 3,
+   "tags": "Docker, Dockerfile, CI/CD, Build Performance",
+   "series": "Docker in production",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-09T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "Web API vs Worker Service: two very different Dockerfiles",
+   "slug": "dockerfile-web-api-vs-worker-service",
+   "excerpt": "A Worker Service has no HTTP server, so EXPOSE and HTTP health probes make Kubernetes restart it forever. Here's the difference.",
+   "content": "Most Docker tutorials show you one Dockerfile. Real enterprise .NET projects need at least two, and they differ in ways that matter a lot once you move to Kubernetes.\n\n## Web API\n\n- Has an HTTP server.\n- Needs `EXPOSE 8080`.\n- Kubernetes liveness probe: HTTP `GET /health`.\n- Entry point: `dotnet MyApi.dll`.\n\n## Worker Service (background processor)\n\n- No HTTP server whatsoever.\n- **No** `EXPOSE`: there's nothing to expose.\n- Kubernetes liveness: an `exec` probe (a custom health-check file).\n- Entry point: `dotnet MyWorker.dll`.\n\n## The mistake I see most\n\nDevelopers add `EXPOSE 8080` to the worker anyway, \"just in case\", then configure an HTTP liveness probe that can never succeed. Kubernetes marks the pod unhealthy and restarts it forever.\n\n## The fix\n\nHave the worker write a file such as `/tmp/worker-healthy` during its heartbeat, and let Kubernetes check for that file. No HTTP needed.\n\n```yaml\nlivenessProbe:\n  exec:\n    command: [\"sh\", \"-c\", \"test $(( $(date +%s) - $(stat -c %Y /tmp/worker-healthy) )) -lt 60\"]\n  periodSeconds: 30\n```\n\nThis distinction only becomes obvious when you actually deploy to a cluster, and it's exactly the kind of thing that separates someone who has containerised production workloads from someone who has only followed tutorials.\n\n**Your turn:** are you running Worker Services in containers? What patterns do you use for health checks?\n",
+   "coverImage": "/images/posts/linkedin/dockerfile-web-api-vs-worker-service.jpg",
+   "categoryId": 3,
+   "tags": "Docker, Kubernetes, Worker Service, Health Checks, AKS",
+   "series": "Docker in production",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-08T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "How I standardised local dev for a 5-service microservices team",
+   "slug": "docker-compose-local-dev-microservices",
+   "excerpt": "Five developers, five services and no consistent local environment. One Docker Compose file took onboarding from half a day to 20 minutes.",
+   "content": "Our team had five developers, five microservices and zero consistent local development environment.\n\nSomeone's database was a different version. Someone else had the wrong SDK. A third person couldn't run the auth service because of a port conflict with something else on their machine. Every onboarding was half a day of \"let's get your machine working\".\n\nI got tired of it, so I built a Docker Compose setup that runs the entire system (all services, the database and the gateway) with one command:\n\n```bash\ndocker compose up --build\n```\n\nEvery developer. Every machine. Same environment.\n\n## What I had to solve to get there\n\n1. **Service start-up order.** Auth must be healthy before the data service starts.\n2. **Health checks.** Compose waits for the database to actually be ready, not just \"running\".\n3. **Shared library references.** Services that reference common projects need the full solution as their build context.\n4. **Environment variables.** No secrets in the compose file; `.env` files for local overrides.\n\n```yaml\nservices:\n  db:\n    image: postgres:17\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U app\"]\n      interval: 5s\n      retries: 10\n  auth:\n    build: { context: ., dockerfile: src/Auth/Dockerfile }\n    depends_on:\n      db: { condition: service_healthy }\n```\n\n## The result\n\n- Onboarding went from half a day to 20 minutes.\n- \"Works on my machine\" disappeared as a phrase.\n- New team members could contribute on day one.\n\nThis wasn't in my job description. I saw the problem, designed the solution and shipped it, and that's what I think senior engineering looks like: not waiting to be asked.\n\n**Your turn:** what's the most impactful \"unofficial\" improvement you've made to your team's workflow?\n",
+   "coverImage": "/images/posts/linkedin/docker-compose-local-dev-microservices.jpg",
+   "categoryId": 3,
+   "tags": "Docker Compose, Microservices, Developer Experience",
+   "series": "Docker in production",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-07T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "Migrating .NET + Dapper from SQL Server to PostgreSQL: what nobody warns you about",
+   "slug": "sql-server-to-postgresql-dapper-migration",
+   "excerpt": "Easy for CRUD apps, tricky when your code generates SQL at runtime. Five things that actually break, and how to fix each.",
+   "content": "Everyone says migrating from SQL Server to PostgreSQL is straightforward. They're talking about simple CRUD apps. When your application generates SQL at runtime, things get interesting fast.\n\nHere are five things that actually break, and why.\n\n## 1. Column quoting\n\nSQL Server uses `[ColumnName]`; PostgreSQL uses `\"ColumnName\"`. If you generate SQL in code with brackets, every dynamic query fails.\n\n## 2. TOP vs LIMIT\n\n```sql\n-- SQL Server\nSELECT TOP 50 * FROM orders;\n-- PostgreSQL\nSELECT * FROM orders LIMIT 50;\n```\n\nPosition matters: `TOP` goes at the start, `LIMIT` at the end. A code generator that writes `SELECT TOP N` breaks completely.\n\n## 3. Stored procedures become functions\n\nPostgreSQL has functions (and procedures without result sets), not stored procs in the SQL Server sense. Every `EXEC` call needs rethinking.\n\n## 4. Bulk inserts with table-valued parameters\n\nSQL Server's TVPs have no direct equivalent in PostgreSQL. If you use them for bulk operations, you need a different approach, such as `COPY` or `unnest` over arrays.\n\n## 5. Getting the inserted ID\n\nSQL Server: `SCOPE_IDENTITY()` inside a stored proc. PostgreSQL: append `RETURNING id` to the `INSERT`.\n\n```csharp\nvar id = await conn.ExecuteScalarAsync<int>(\n    \"INSERT INTO orders (customer_id, total) VALUES (@CustomerId, @Total) RETURNING id\", order);\n```\n\n## The real lesson\n\nNone of these is unsolvable, but they'll find you if you haven't planned for them. The engineers who make migrations look smooth aren't the ones who avoid these problems. They catalogue them up front and design the solution before writing a single line of migration code. (Here's [the design decision that made ours risk-free](/blog/sql-dialect-abstraction-risk-free-migration).)\n\n**Your turn:** have you done a SQL Server to PostgreSQL migration? What bit you hardest?\n",
+   "coverImage": "/images/posts/linkedin/sql-server-to-postgresql-dapper-migration.jpg",
+   "categoryId": 1,
+   "tags": "PostgreSQL, SQL Server, Dapper, Database Migration",
+   "series": "Cloud migration",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-06T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "The architectural decision that made our database migration risk-free",
+   "slug": "sql-dialect-abstraction-risk-free-migration",
+   "excerpt": "Instead of rewriting every query for PostgreSQL, I built a small SQL dialect abstraction. Both databases ran side by side, service by service.",
+   "content": "When we decided to move our database from SQL Server to PostgreSQL, the obvious approach was to replace every SQL Server-specific piece of syntax with PostgreSQL syntax.\n\nI didn't do that. Here's why, and what I did instead.\n\n## The problem with a straight replacement\n\nOur system generates SQL at runtime from configuration metadata. It's not a few hard-coded queries; it's a query builder that produces SQL on the fly for hundreds of different data shapes. A direct replacement would have meant:\n\n- one big migration commit,\n- all or nothing,\n- no way to run both databases during the transition,\n- and a full rollback if anything broke in production.\n\n## A dialect abstraction instead\n\n```csharp\npublic interface ISqlDialect\n{\n    string QuoteIdentifier(string name); // [name] or \"name\"\n    string Limit(string sql, int n);     // TOP n ... or ... LIMIT n\n    string ReturningId(string insertSql); // SCOPE_IDENTITY() or RETURNING id\n}\n```\n\n`SqlServerDialect` and `PostgresDialect` both implement it, and a single configuration flag switches between them.\n\n## The result\n\n- Both databases supported at the same time.\n- We migrated service by service, not all at once.\n- Any single service could roll back independently.\n- Zero-downtime transition.\n\nThis is what I mean by engineering decisions versus implementation tasks. The implementation took a day. The decision to build the abstraction saved weeks of risk.\n\n**Your turn:** what architectural decision looked like extra work up front but paid off for you?\n",
+   "coverImage": "/images/posts/linkedin/sql-dialect-abstraction-risk-free-migration.jpg",
+   "categoryId": 4,
+   "tags": "Software Architecture, PostgreSQL, Abstraction, Zero Downtime",
+   "series": "Cloud migration",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-05T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "What AKS taught me about .NET that three years of development didn't",
+   "slug": "what-aks-taught-me-about-dotnet",
+   "excerpt": "Kubernetes exposed every lazy assumption in our code: hard-coded ports, missing health checks, secrets in appsettings and more.",
+   "content": "Moving our .NET microservices to Kubernetes was humbling. Not because Kubernetes is complicated (though it is), but because it exposed every lazy assumption baked into our code.\n\nHere's what Kubernetes found that our tests never did.\n\n## Hard-coded ports\n\n\"The app runs on port 5001.\" Fine locally. In a container you control nothing about the host, so the port is configuration, not a constant.\n\n## Missing health checks\n\nKubernetes asks your app \"are you ready?\" and \"are you still alive?\" on a schedule. Without `/health` and `/health/ready` endpoints, it has no idea whether your pod actually works.\n\n```csharp\nbuilder.Services.AddHealthChecks().AddNpgSql(connectionString, tags: [\"ready\"]);\napp.MapHealthChecks(\"/health\", new() { Predicate = _ => false });       // liveness: the process is up\napp.MapHealthChecks(\"/health/ready\", new() { Predicate = c => c.Tags.Contains(\"ready\") });\n```\n\n## Secrets in appsettings.json\n\nA file on your machine is fine. A file baked into an image, pushed to a registry and deployed to a shared cluster is a data breach waiting to happen. Use Key Vault or Kubernetes secrets.\n\n## No resource limits\n\nWithout telling Kubernetes how much CPU and memory your app needs, one busy service can starve everything else on the same node.\n\n## Start-up time assumptions\n\n\"The app starts in 2 seconds.\" A readiness probe with a 5-second initial delay can mark your pod unhealthy before it's ready, and services crash-loop until someone notices.\n\n## The takeaway\n\nEvery one of these is fixable in an afternoon, but you only find them when you run in a real cluster. Cloud isn't just \"servers you rent\". It's a forcing function for engineering discipline.\n\n**Your turn:** what did moving to the cloud reveal about your code that local development never showed?\n",
+   "coverImage": "/images/posts/linkedin/what-aks-taught-me-about-dotnet.jpg",
+   "categoryId": 3,
+   "tags": "Kubernetes, AKS, Azure, Health Checks, Cloud Native",
+   "series": "Cloud migration",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-04T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "How I owned the CI/CD strategy for an enterprise project without being the lead",
+   "slug": "path-based-ci-cd-pipelines",
+   "excerpt": "Why did changing one service rebuild all five? Path-based pipeline triggers fixed it, and taught me what leadership without a title looks like.",
+   "content": "I wasn't the team lead. I wasn't the architect. I was a developer on a multi-service enterprise project.\n\nBut I was the one who asked: why does rebuilding one service trigger a full rebuild of all five? Nobody had a good answer, so I fixed it.\n\n## One principle: only rebuild what changed\n\nThe key was path-based triggers:\n\n- A change in Service A runs only Service A's pipeline.\n- A change in a shared library rebuilds **all** services, because they all reference it.\n- A change in infrastructure config runs only the infrastructure pipeline.\n\n```yaml\ntrigger:\n  branches: { include: [main] }\n  paths:\n    include:\n      - src/Services/Orders/*\n      - src/Shared/*\n```\n\nThis sounds obvious, and most teams don't do it. Deploy times dropped significantly, developers stopped dreading merges, and the pipeline became a tool that helped the team instead of a bottleneck they worked around.\n\n## What made it a leadership moment\n\nIt wasn't the technical implementation. It was:\n\n- spotting a problem nobody had formally named,\n- building a solution without being asked,\n- and presenting it clearly enough that the team adopted it.\n\nLeadership isn't a job title. It's a pattern of behaviour: seeing what's broken, owning it and making things better.\n\n**Your turn:** where have you shown leadership without the title?\n",
+   "coverImage": "/images/posts/linkedin/path-based-ci-cd-pipelines.jpg",
+   "categoryId": 5,
+   "tags": "CI/CD, Azure DevOps, Leadership, Monorepo",
+   "series": "Engineering leadership",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-03T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "How I learn new tech faster: map every concept to your current project",
+   "slug": "learn-new-tech-faster-map-to-your-project",
+   "excerpt": "Generic tutorials never stuck. Asking \"where does this apply in my real project?\" changed how fast I learn Docker, Kubernetes and Terraform.",
+   "content": "Generic DevOps tutorials never stuck for me. I'd watch a video about Kubernetes, understand it perfectly, and two weeks later it was gone.\n\nThe problem wasn't the content. It was that \"example-app\" means nothing to me. So I changed my approach entirely. For every concept I learn, I now ask one question:\n\n> Where exactly does this apply in my actual project?\n\n## What that looks like\n\n- **Learning Docker?** Don't build a sample app. Ask: how do I containerise my real API that references five shared projects?\n- **Learning Kubernetes Deployments?** Don't use nginx as the example. Ask: how would my background worker run as a pod with no HTTP port?\n- **Learning Terraform?** Don't provision a random resource. Ask: what Azure infrastructure does my project actually need: AKS, managed Postgres, Service Bus?\n\n## Why it works\n\nYou stop learning in the abstract and start solving real problems. You remember it because it's attached to work you care about. And you build faster, because you're not translating from theory to practice: you're doing both at once.\n\nMy entire DevOps and cloud roadmap is built this way. Every chapter maps to a real service, a real decision and a real file I'll actually write.\n\nIf you're a developer learning cloud right now, don't start with generic tutorials. Start with your project, and learn what it needs.\n\n**Your turn:** what's the most effective way you've found to learn new technology?\n",
+   "coverImage": "/images/posts/linkedin/learn-new-tech-faster-map-to-your-project.jpg",
+   "categoryId": 5,
+   "tags": "Learning, Career Growth, DevOps",
+   "series": "Engineering leadership",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-02T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "Junior devs follow the rules. Senior devs know why the rules exist.",
+   "slug": "junior-vs-senior-know-why-rules-exist",
+   "excerpt": "Explaining why we use trunk-based development, not just that we do, changed how my team made decisions.",
+   "content": "There was a moment recently when I realised I'd crossed a line. Not in experience, and not in years: in how I think.\n\nWe were setting up our branching strategy, and I explained to the team why we use trunk-based development instead of GitFlow. Not just \"this is the rule\", but:\n\n- why long-lived branches cause merge conflicts on shared libraries,\n- why short-lived feature branches reduce integration risk,\n- why squash merging keeps the history readable for the next person,\n- and why our shared utility library needs automatic reviewers from every service team.\n\nThe team had been following branching rules for months without understanding the reasoning. After that conversation, they started making better decisions on their own, because they understood the trade-offs, not just the instructions.\n\n## The difference I've come to see\n\n| Level | Relationship with the process |\n|---|---|\n| Junior | Follows the process |\n| Mid | Understands the process |\n| Senior | Explains the trade-offs clearly enough that others make better decisions without being told |\n\nI'm still early in my career, just under three years. But I think that shift in mindset is what actually moves you forward. Not the years, and not the job title.\n\n**Your turn:** what moment made you realise you'd moved to the next level?\n",
+   "coverImage": "/images/posts/linkedin/junior-vs-senior-know-why-rules-exist.jpg",
+   "categoryId": 5,
+   "tags": "Career Growth, Git, Trunk-Based Development, Leadership",
+   "series": "Engineering leadership",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-12-01T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  },
+  {
+   "title": "5 things nobody told me about cloud before my first enterprise project",
+   "slug": "cloud-lessons-before-first-enterprise-project",
+   "excerpt": "Secrets, container parity, infrastructure as code, observability and cost: the lessons the getting-started guides leave out.",
+   "content": "I thought cloud was just \"servers you rent\". I was wrong about almost everything. Here are five things I wish someone had told me before my first enterprise cloud project.\n\n## 1. Secrets in config files will eventually become a security incident\n\nNot \"might\". Will. Azure Key Vault exists for a reason, so use it from day one, not after something goes wrong.\n\n```csharp\nbuilder.Configuration.AddAzureKeyVault(new Uri(vaultUrl), new DefaultAzureCredential());\n```\n\n## 2. \"It works locally\" means nothing without container parity\n\nIf your local environment doesn't match production, every deployment is a gamble. Docker Compose for local development is not optional on a serious project.\n\n## 3. Infrastructure as code is not optional at scale\n\nClicking through the Azure portal is fine for learning and a disaster for a team. If you can't reproduce your environment from code, you don't have an environment: you have a liability.\n\n## 4. Observability is different from logging\n\n- **Logs** tell you what happened.\n- **Traces** tell you why it happened and how long each step took.\n- **Metrics** tell you when to worry, before users notice.\n\nThey're three different tools, and you need all three.\n\n## 5. Cloud costs money, and bad architecture costs more\n\nAn app that opens unnecessary database connections, doesn't pool resources or scales without limits will cost far more than one designed with cloud constraints in mind.\n\nNone of these are in the official getting-started guides. All of them are lessons I'm learning by building and preparing to ship real production systems.\n\n**Your turn:** which one do you wish you'd known earlier?\n",
+   "coverImage": "/images/posts/linkedin/cloud-lessons-before-first-enterprise-project.jpg",
+   "categoryId": 3,
+   "tags": "Azure, Cloud, Key Vault, Observability, Infrastructure as Code",
+   "series": "Cloud migration",
+   "isPublished": true,
+   "isFeatured": false,
+   "isPopular": false,
+   "publishedAt": "2026-11-30T09:00:00Z",
+   "readMinutes": 0,
+   "views": 0
+  }
+ ],
+ "socialLinks": {
+  "linkedInUrl": "https://www.linkedin.com/in/kapilkaushal24/",
+  "gitHubUrl": "https://github.com/kapilkaushal24",
+  "xUrl": "https://x.com/kapilkaushall",
+  "instagramUrl": "https://www.instagram.com/kapilkaushal.vlogs",
+  "topmateUrl": "https://topmate.io/kapil_kaushal"
+ },
+ "freebieUpdate": {
+  "title": "100 Important .NET + AI Interview Questions (2027 edition)",
+  "summary": "My interview preparation guide, written after 100+ real interviews: the 100 questions that matter most for .NET backend roles, each explained with the why, not just the definition. A free 102-page PDF.",
+  "includes": "C#, OOP, .NET and ASP.NET Core (Q1–Q30)\nWeb API, REST, SQL Server and query optimisation (Q31–Q50)\nEF Core, Dapper, microservices and system design (Q51–Q70)\nAzure and cloud (Q71–Q80)\nGenerative AI, LLMs, RAG and AI in .NET apps (Q81–Q95)\nReal-world scenario questions (Q96–Q100)",
+  "coverImage": "/images/free/100-interview-questions-cover.jpg",
+  "fileUrl": "/downloads/kapil-kaushal-100-net-ai-interview-questions-2027.pdf",
+  "buttonText": "Send me the 100 questions",
+  "isFeatured": true,
+  "isActive": true,
+  "sortOrder": 0,
+  "slug": "dotnet-100-interview-questions"
+ },
+ "courseUpdate": {
+  "course": "aspnet-core-web-api-zero-to-production",
+  "oldSlug": "welcome",
+  "title": "ASP.NET Core 10 Web API basics: your first API",
+  "slug": "aspnet-core-web-api-basics",
+  "summary": "What a Web API is, how ASP.NET Core 10 runs one, and how to create, run and call your first GET and POST endpoints.",
+  "content": "Welcome to the course! Over the coming weeks we'll build **TaskFlow**, a small task-management API, and take it all the way from an empty folder to production on Azure. A new lesson comes out every week.\n\nThis first lesson covers the basics: what a Web API actually is, how ASP.NET Core 10 runs one, and how to create, run and call your first endpoints. No prior ASP.NET experience needed, just some C#.\n\n## What is a Web API?\n\nA Web API is a program that other programs talk to over HTTP. A mobile app, a React front end or another service sends a **request**, and your API sends back a **response**, usually as JSON.\n\nEvery request has four parts you'll use constantly:\n\n| Part | Example | What it means |\n|---|---|---|\n| Method | `GET`, `POST`, `PUT`, `DELETE` | What you want to do |\n| Path | `/tasks/42` | Which resource you mean |\n| Headers | `Content-Type: application/json` | Extra information about the request |\n| Body | `{ \"title\": \"Write lesson 2\" }` | The data you send (for `POST`/`PUT`) |\n\nThe response comes back with a **status code** that tells the caller what happened: `200 OK`, `201 Created`, `400 Bad Request`, `404 Not Found`, `500 Internal Server Error`.\n\n**REST** is simply a convention for designing these URLs: nouns for resources (`/tasks`), HTTP methods for actions, and status codes for outcomes.\n\n```http\nGET    /tasks        → list tasks\nGET    /tasks/42     → one task\nPOST   /tasks        → create a task\nPUT    /tasks/42     → update it\nDELETE /tasks/42     → delete it\n```\n\n## Why ASP.NET Core 10?\n\n- **.NET 10 is an LTS release**, supported for three years, so it's a safe choice for real projects.\n- It's one of the fastest web frameworks available, and it runs on Windows, Linux and macOS (and in containers).\n- **Minimal APIs** let you write an endpoint in one line, and they scale to large apps when you organise them well (we'll do that later in the course).\n- OpenAPI documentation is **built in**. In .NET 10 it produces OpenAPI 3.1 by default.\n\n## Step 1: install the tools\n\n1. Install the **.NET 10 SDK** from [dot.net](https://dot.net).\n2. Pick an editor: VS Code with the C# Dev Kit, JetBrains Rider or Visual Studio 2026.\n3. Check the install:\n\n```bash\ndotnet --version\n# 10.0.xxx\n```\n\n## Step 2: create the project\n\n```bash\ndotnet new webapi -n TaskFlow.Api\ncd TaskFlow.Api\n```\n\nThe `webapi` template creates a Minimal API project. (Add `--use-controllers` if you ever want the controller style instead; we'll compare the two in a later lesson.)\n\n## Step 3: a quick tour of the files\n\n| File | What it does |\n|---|---|\n| `Program.cs` | The whole app: services, middleware and endpoints |\n| `TaskFlow.Api.csproj` | Target framework (`net10.0`) and NuGet packages |\n| `appsettings.json` | Configuration such as logging and connection strings |\n| `Properties/launchSettings.json` | Local URLs and environment (`Development`) |\n| `TaskFlow.Api.http` | Ready-made requests you can send from your editor |\n\nOpen `Program.cs`. Stripped of the sample weather code, it looks like this:\n\n```csharp\nvar builder = WebApplication.CreateBuilder(args);\n\n// 1. Register services (dependency injection)\nbuilder.Services.AddOpenApi();\n\nvar app = builder.Build();\n\n// 2. Configure the request pipeline (middleware)\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi(); // serves /openapi/v1.json\n}\n\napp.UseHttpsRedirection();\n\n// 3. Map endpoints\napp.MapGet(\"/\", () => \"TaskFlow API is running\");\n\napp.Run();\n```\n\nThat's the shape of every ASP.NET Core app: **register services → build → configure the pipeline → map endpoints → run**. Remember these four steps; every lesson adds to one of them.\n\n## Step 4: run it\n\n```bash\ndotnet run\n```\n\nThe console prints the URLs, for example `http://localhost:5123`. Open it in your browser and you'll see `TaskFlow API is running`. Then open `/openapi/v1.json` to see the OpenAPI document ASP.NET Core generated for you.\n\nTip: use `dotnet watch` instead of `dotnet run` while you work. It restarts the app every time you save.\n\n## Step 5: your first real endpoints\n\nLet's add a tiny in-memory task list. Replace the endpoint section of `Program.cs` with:\n\n```csharp\nvar tasks = new List<TaskItem>\n{\n    new(1, \"Set up the project\", true),\n    new(2, \"Write the first endpoints\", false),\n};\n\napp.MapGet(\"/tasks\", () => tasks);\n\napp.MapGet(\"/tasks/{id:int}\", (int id) =>\n    tasks.FirstOrDefault(t => t.Id == id) is { } task\n        ? Results.Ok(task)\n        : Results.NotFound());\n\napp.MapPost(\"/tasks\", (CreateTask input) =>\n{\n    if (string.IsNullOrWhiteSpace(input.Title))\n        return Results.BadRequest(\"Title is required.\");\n\n    var task = new TaskItem(tasks.Count + 1, input.Title, false);\n    tasks.Add(task);\n    return Results.Created($\"/tasks/{task.Id}\", task);\n});\n\napp.Run();\n\nrecord TaskItem(int Id, string Title, bool IsDone);\nrecord CreateTask(string Title);\n```\n\nWhat's happening here:\n\n- **Route parameters**: `{id:int}` in the path is bound to the `int id` parameter, and the `:int` constraint rejects anything that isn't a number.\n- **Model binding**: in the `POST`, ASP.NET Core reads the JSON body and turns it into a `CreateTask` record for you.\n- **Results**: `Results.Ok`, `Results.NotFound`, `Results.BadRequest` and `Results.Created` set the right status code. `201 Created` also sends a `Location` header pointing to the new task.\n- **JSON**: returning a C# object serialises it to JSON automatically (camelCase by default).\n\n> The list lives in memory, so it resets every time the app restarts. That's fine for now; in the EF Core module we'll store tasks in a real database.\n\n## Step 6: call your API\n\nOpen `TaskFlow.Api.http` and replace its contents with:\n\n```http\n@api = http://localhost:5123\n\nGET {{api}}/tasks\n\n###\nGET {{api}}/tasks/1\n\n###\nPOST {{api}}/tasks\nContent-Type: application/json\n\n{ \"title\": \"Learn ASP.NET Core basics\" }\n```\n\nUse your own port, then click **Send Request** above each request (VS Code, Rider and Visual Studio all support `.http` files). Try `GET /tasks/99` to see a `404`, and post an empty title to see the `400`.\n\nPrefer a UI? Add the free Scalar package and you'll get interactive docs at `/scalar`:\n\n```bash\ndotnet add package Scalar.AspNetCore\n```\n\n```csharp\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi();\n    app.MapScalarApiReference(); // then open /scalar\n}\n```\n\n## Checkpoint\n\nYou should now be able to:\n\n- explain what a request, a response and a status code are;\n- create and run an ASP.NET Core 10 Web API project;\n- describe the four steps in `Program.cs`;\n- write `GET` and `POST` endpoints that return the right status codes;\n- call them from a `.http` file.\n\n## Next week\n\nLesson 2 turns this single file into a clean project structure: grouping endpoints with `MapGroup`, moving them out of `Program.cs`, and adding validation. Subscribe to the newsletter to get it the day it comes out.\n",
+  "durationMinutes": 25,
+  "isPublished": true,
+  "description": "A hands-on path from your first endpoint to a production-ready API. A new lesson comes out every week, each one building on the last, starting with the basics."
+ }
 }

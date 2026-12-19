@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
 import { api, getSite } from "@/lib/api";
-import type { PostDetail } from "@/lib/types";
+import type { Freebie, PostDetail } from "@/lib/types";
 import { formatDate } from "@/lib/format";
-import { AuthorBox, CtaCompact, PostCard } from "@/components/Bits";
+import { AuthorBox, CtaCompact, FreebieCta, PostCard } from "@/components/Bits";
 import { ShareLinks } from "@/components/Client";
 import { SubscribeForm } from "@/components/SubscribeForm";
 
@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 
 export default async function Article({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
-  const [{ settings: s }, p] = await Promise.all([getSite(), getPost(slug)]);
+  const [{ settings: s }, p, freebies] = await Promise.all([getSite(), getPost(slug), api<Freebie[]>("/api/free")]);
+  const freebie = freebies.find((f) => f.featured);
   const updated = p.updatedAt && p.updatedAt.slice(0, 10) > p.publishedAt.slice(0, 10);
   const ld = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt,
@@ -39,7 +40,7 @@ export default async function Article({ params }: PageProps<"/blog/[slug]">) {
         <header className="article-head">
           <nav className="crumbs small">
             <Link href="/blog">Blog</Link>
-            {p.category && <><span>/</span><Link href={`/blog?category=${p.category.slug}`}>{p.category.name}</Link></>}
+            {p.category && <><span>/</span><Link href={`/topics/${p.category.slug}`}>{p.category.name}</Link></>}
           </nav>
           {!p.isPublished && <div className="chip chip-soft">Draft — only visible to you</div>}
           <h1>{p.title}</h1>
@@ -66,6 +67,18 @@ export default async function Article({ params }: PageProps<"/blog/[slug]">) {
                 </ol>
               </div>
             )}
+            {s.articleSponsorOn && (s.articleSponsorName ? (
+              <a className="sponsor-slot card" href={s.articleSponsorUrl ?? "#"} target="_blank" rel="sponsored noopener">
+                {s.articleSponsorLogo && <img src={s.articleSponsorLogo} alt="" />}
+                <div><span className="eyebrow">Sponsored by {s.articleSponsorName}</span><p>{s.articleSponsorText}</p></div>
+                <span className="ext" aria-hidden="true">↗</span>
+              </a>
+            ) : s.navSponsor && (
+              <Link className="sponsor-slot card is-house" href="/sponsor">
+                <div><span className="eyebrow">Your product here</span><p>Reach .NET developers who read every week. See the sponsorship options.</p></div>
+                <span className="ext" aria-hidden="true">→</span>
+              </Link>
+            ))}
             <div className="prose" id="article-body" dangerouslySetInnerHTML={{ __html: p.html }} />
 
             {p.tags.length > 0 && (
@@ -87,7 +100,9 @@ export default async function Article({ params }: PageProps<"/blog/[slug]">) {
 
             <AuthorBox s={s} />
 
-            {s.navNewsletter && <CtaCompact title="Enjoyed this? Get one like it every week." text={s.newsletterPitch} source={`post-${p.slug}`} />}
+            {s.navNewsletter && (freebie
+              ? <FreebieCta f={freebie} source="post-download" compact />
+              : <CtaCompact title="Enjoyed this? Get one like it every week." text={s.newsletterPitch} source={`post-${p.slug}`} />)}
           </div>
           <aside className="article-side">
             {p.toc.length > 1 && (

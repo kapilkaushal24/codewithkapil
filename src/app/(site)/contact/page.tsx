@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getSite } from "@/lib/api";
 import { csv } from "@/lib/format";
-import { Social } from "@/components/Bits";
+import { BookCall, Social } from "@/components/Bits";
 import { ContactForm } from "./ContactForm";
 
 export const metadata: Metadata = { title: "Contact" };
@@ -18,6 +18,7 @@ export default async function Contact({ searchParams }: PageProps<"/contact">) {
         <p className="lead">Sponsorship, consulting, a collaboration idea or a topic you&apos;d like me to cover — I read every message.</p>
         <p className="muted">{s.contactResponseNote}</p>
         {s.contactEmail && <p>Prefer email? <a href={`mailto:${s.contactEmail}`}>{s.contactEmail}</a></p>}
+        {s.topmateUrl && <p>Want to talk it through? <BookCall s={s} className="link-arrow" /></p>}
         <Social s={s} />
       </div>
       <div className="card form-card">

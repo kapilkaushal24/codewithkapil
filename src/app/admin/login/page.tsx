@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoMark } from "@/components/LogoMark";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -28,7 +29,7 @@ export default function Login() {
   return (
     <div className="login-wrap">
       <form className="card login-card" onSubmit={submit}>
-        <span className="brand-mark">K</span>
+        <LogoMark animate={false} />
         <h1>Admin sign in</h1>
         {error && <div className="alert alert-error" role="alert">{error}</div>}
         <label>Email<input name="email" type="email" autoComplete="username" required autoFocus /></label>

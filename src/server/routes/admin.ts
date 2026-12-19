@@ -2,12 +2,11 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { insert, isForeignKeyViolation, isUniqueViolation, one, sql, update } from "../db";
 import { createSession, hashPassword, SESSION_COOKIE, SESSION_DAYS, sessionSecret, verifyPassword } from "../auth";
-import { mailer } from "../email";
+import { emailProvider, mailer, sendEmail, wrapEmail } from "../email";
 import { markdownHtml } from "../markdown";
 import { ENTITIES, findEntity, rowLabel, type EntityDef, type FieldDef } from "../registry";
 import { getSettings, invalidateCache } from "../site";
 import { deleteUpload, isImage, MAX_UPLOAD_BYTES, saveUpload } from "../storage";
-import { wrapEmail } from "../email";
 import { badRequest, baseUrl, escapeHtml, HttpError, iso, isEmail, notFound, slugify } from "../util";
 import type { Route } from "../router";
 
@@ -80,11 +79,15 @@ function values(e: EntityDef, row: Row) {
 }
 
 /** Turns the admin form's JSON into column values. Fields that are not sent keep their value; an empty password keeps the stored one. */
-function bind(e: EntityDef, input: Row) {
+function bind(e: EntityDef, input: Row, creating = false) {
   const out: Row = {};
   const errors: Record<string, string> = {};
   for (const fd of e.fields) {
-    if (fd.readOnly || !(fd.name in input)) continue;
+    if (fd.readOnly) continue;
+    if (!(fd.name in input)) {
+      if (creating && fd.required && fd.kind !== "Password") errors[fd.name] = `${fd.label} is required.`;
+      continue;
+    }
     const rawValue = input[fd.name];
     if (fd.type === "bool") { out[fd.name] = rawValue === true || rawValue === "true"; continue; }
     const raw = rawValue == null ? "" : String(rawValue).trim();
@@ -148,7 +151,7 @@ async function save(entity: string, id: number | null, input: Row) {
     if (e.canCreate === false) throw notFound();
     current = defaults(e);
   }
-  const { out, errors } = bind(e, input);
+  const { out, errors } = bind(e, input, id == null);
   if (Object.keys(errors).length) throw badRequest({ errors });
   normalize(e, current, out);
   let newId = id;
@@ -258,7 +261,7 @@ export const adminRoutes: Route[] = [
       const day = d.toISOString().slice(0, 10);
       return { day: d.toISOString(), count: Number(joins.find((j) => j.day === day)?.n ?? 0) };
     });
-    return { ...counts, mustChangePassword: !!counts.mustChangePassword, messages, recentSubscribers, topPosts, growth, smtpMissing: !s.smtpHost };
+    return { ...counts, mustChangePassword: !!counts.mustChangePassword, messages, recentSubscribers, topPosts, growth, smtpMissing: !emailProvider(s), emailProvider: emailProvider(s) };
   }],
 
   // ── Schema: tells the admin app how to list and edit every content type ──
@@ -337,6 +340,14 @@ export const adminRoutes: Route[] = [
     return { message: `Deleted ${l}.` };
   }],
 
+  // ── Send a test email to the signed-in admin ──
+  ["POST", "/api/admin/email/test", { auth: true }, async ({ session }) => {
+    const s = await getSettings();
+    if (!emailProvider(s)) return { ok: false, message: "Email isn't set up yet. Add a Resend API key or SMTP details in Settings → Email first." };
+    const r = await sendEmail(s, session!.email, `Test email from ${s.siteName}`, wrapEmail(s, `<p>It works 🎉 This test came through ${emailProvider(s) === "resend" ? "Resend" : "SMTP"}.</p>`));
+    return r.ok ? { ok: true, message: `Test email sent to ${session!.email}. Check your inbox (and spam).` } : { ok: false, message: `The email was not sent: ${r.error}` };
+  }],
+
   // ── Email a newsletter issue (test = only to the signed-in admin) ──
   ["POST", "/api/admin/issues/:id/send", { auth: true }, async ({ req, params, query, session }) => {
     const issue = await one<Row>(`select * from issues where id = $1`, [Number(params.id)]);
@@ -364,7 +375,7 @@ export const adminRoutes: Route[] = [
     if (!isTest) await sql(`update issues set "sentAt" = now(), "sentCount" = $1 where id = $2`, [sent, issue.id]);
     const message = sent === audience.length
       ? (isTest ? `Test email sent to ${session!.email}.` : `Issue emailed to ${sent} subscribers.`)
-      : `Sent ${sent} of ${audience.length}. Check the SMTP settings and the function log for the rest.`;
+      : !m ? "Email isn't set up yet, so nothing was sent. Add a Resend API key or SMTP details in Settings → Email." : `Sent ${sent} of ${audience.length}. Check the email settings and the function log for the rest.`;
     return { sent, total: audience.length, message };
   }],
 

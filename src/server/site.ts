@@ -5,7 +5,7 @@ import { pairs } from "./util";
 /** The single settings row. Kept in memory for a minute; saving in the admin panel clears it. */
 export type Settings = Record<string, unknown> & {
   siteName: string; siteUrl: string; accentColor: string; newsletterName: string; homeStats: string; sponsorMetrics: string;
-  smtpHost: string | null; smtpPort: number; smtpUser: string | null; smtpPassword: string | null; smtpFrom: string | null; smtpSsl: boolean;
+  smtpHost: string | null; smtpPort: number; smtpUser: string | null; smtpPassword: string | null; smtpFrom: string | null; smtpSsl: boolean; resendApiKey: string | null;
   contactEmail: string | null; notifyOnContact: boolean; doubleOptIn: boolean; subscriberOffset: number;
   showSpotlight: boolean; homePostCount: number; postsPerPage: number; metaDescription: string;
 };

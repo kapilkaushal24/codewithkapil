@@ -1,26 +1,40 @@
 import Link from "next/link";
-import type { CourseCard as Course, Faq, PostCard as Post, Settings, Testimonial, Tool } from "@/lib/types";
+import type { CourseCard as Course, Faq, Freebie, PostCard as Post, Project, Settings, Testimonial, Tool } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 import { SubscribeForm } from "./SubscribeForm";
 
 /** Social links; only the ones filled in under Settings → Contact & social are shown. */
+const ICON: Record<string, React.ReactNode> = {
+  linkedin: <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zm7 0h3.8v1.6h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.6 4.78 6v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4z" />,
+  github: <path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z" />,
+  x: <path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.17h1.7L7.4 4.73H5.58z" />,
+  instagram: <path d="M12 2.2c3.2 0 3.58 0 4.85.07 3.25.15 4.77 1.7 4.92 4.92.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.15 3.22-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58 0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s0-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zm0 4.66a5.14 5.14 0 1 0 0 10.28 5.14 5.14 0 0 0 0-10.28zm0 8.48a3.34 3.34 0 1 1 0-6.68 3.34 3.34 0 0 1 0 6.68zm5.34-9.86a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z" />,
+  youtube: <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6z" />,
+  topmate: <path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zm-2 7h14v11H5zm2 2v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm-8 4v2h2v-2zm4 0v2h2v-2z" />,
+  mail: <path d="M2 5h20v14H2zm2 2v.5l8 5 8-5V7zm0 2.86V17h16V9.86l-8 5z" />,
+  rss: <path d="M4 4.5a15.5 15.5 0 0 1 15.5 15.5h-3A12.5 12.5 0 0 0 4 7.5zm0 6a9.5 9.5 0 0 1 9.5 9.5h-3A6.5 6.5 0 0 0 4 13.5zM6 16a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" />,
+};
+const Icon = ({ k }: { k: string }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{ICON[k]}</svg>;
+
 export function Social({ s }: { s: Settings }) {
-  const ext = { target: "_blank", rel: "noopener" } as const;
+  const ext = { target: "_blank", rel: "noopener me" } as const;
+  const links: [string, string | null, string][] = [
+    ["linkedin", s.linkedInUrl, "LinkedIn"], ["x", s.xUrl, "X"], ["instagram", s.instagramUrl, "Instagram"],
+    ["github", s.gitHubUrl, "GitHub"], ["youtube", s.youTubeUrl, "YouTube"], ["topmate", s.topmateUrl, "Book a call on Topmate"],
+  ];
   return (
     <div className="social">
-      {s.linkedInUrl && <a href={s.linkedInUrl} {...ext} aria-label="LinkedIn" title="LinkedIn">in</a>}
-      {s.gitHubUrl && (
-        <a href={s.gitHubUrl} {...ext} aria-label="GitHub" title="GitHub">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z" /></svg>
-        </a>
-      )}
-      {s.youTubeUrl && <a href={s.youTubeUrl} {...ext} aria-label="YouTube" title="YouTube">▶</a>}
-      {s.xUrl && <a href={s.xUrl} {...ext} aria-label="X" title="X">𝕏</a>}
-      {s.instagramUrl && <a href={s.instagramUrl} {...ext} aria-label="Instagram" title="Instagram">ig</a>}
-      {s.contactEmail && <a href={`mailto:${s.contactEmail}`} aria-label="Email" title="Email">@</a>}
-      <a href="/rss.xml" aria-label="RSS feed" title="RSS">rss</a>
+      {links.filter(([, url]) => url).map(([k, url, label]) => <a key={k} href={url!} {...ext} aria-label={label} title={label} data-cursor={label.split(" ")[0]}><Icon k={k} /></a>)}
+      {s.contactEmail && <a href={`mailto:${s.contactEmail}`} aria-label="Email" title="Email"><Icon k="mail" /></a>}
+      <a href="/rss.xml" aria-label="RSS feed" title="RSS"><Icon k="rss" /></a>
     </div>
   );
+}
+
+/** "Book a 1:1 call" button for the Topmate link. */
+export function BookCall({ s, className = "btn btn-line" }: { s: Settings; className?: string }) {
+  if (!s.topmateUrl) return null;
+  return <a className={className} href={s.topmateUrl} target="_blank" rel="noopener">Book a 1:1 call <span className="arr">↗</span></a>;
 }
 
 export function PostCard({ p }: { p: Post }) {
@@ -64,7 +78,7 @@ export function CourseCard({ c }: { c: Course }) {
         <p className="muted">{c.summary}</p>
         {!soon && (
           <div className="course-foot">
-            <span className="muted small">{c.lessons} lessons{c.hours > 0 ? ` · ${c.hours}+ hours` : ""}</span>
+            <span className="muted small">{c.plannedLessons > c.lessons ? `${c.lessons} of ${c.plannedLessons} lessons published` : `${c.lessons} lessons`}{c.hours > 0 ? ` · ${c.hours}+ hours` : ""}</span>
             <Link className="btn btn-sm btn-ghost" href={`/courses/${c.slug}`}>Start →</Link>
           </div>
         )}
@@ -152,5 +166,62 @@ export function Stats({ items }: { items: { value: string; label: string }[] }) 
         <div className="stat" key={x.label + x.value}><strong data-count>{x.value}</strong><span>{x.label}</span></div>
       ))}
     </div>
+  );
+}
+
+export function ProjectCard({ p }: { p: Project }) {
+  const ext = (u: string) => /^https?:/.test(u) ? { target: "_blank", rel: "noopener" } : {};
+  return (
+    <article className="card project-card">
+      <div className="project-top"><span className="tool-icon">{p.icon}</span><h3>{p.name}</h3></div>
+      <p className="muted small">{p.summary}</p>
+      {p.tags.length > 0 && <div className="tags">{p.tags.map((t) => <span key={t} className="chip chip-soft">{t}</span>)}</div>}
+      <div className="row-gap project-links">
+        {p.repoUrl && <a className="btn btn-ghost btn-sm" href={p.repoUrl} {...ext(p.repoUrl)}>Source code ↗</a>}
+        {p.demoUrl && <a className="btn btn-ghost btn-sm" href={p.demoUrl} {...ext(p.demoUrl)}>{/^https?:/.test(p.demoUrl) ? "Live demo ↗" : "Learn more →"}</a>}
+      </div>
+    </article>
+  );
+}
+
+/** "title | text" lines as numbered cards. */
+export function Steps({ items }: { items: { title: string; text: string }[] }) {
+  return (
+    <div className="grid grid-4">
+      {items.map((x, i) => <div key={i} className="card step"><span className="num">{String(i + 1).padStart(2, "0")}</span><h3>{x.title}</h3><p className="muted small">{x.text}</p></div>)}
+    </div>
+  );
+}
+
+/** A free download with its sign-up form: the reader subscribes and gets the file. */
+export function FreebieCta({ f, source, compact = false }: { f: Freebie; source: string; compact?: boolean }) {
+  return (
+    <section className={`card freebie-cta${compact ? " is-compact" : ""}`} aria-label={`Free download: ${f.title}`}>
+      <div className="freebie-art" aria-hidden="true">
+        {f.coverImage ? <img src={f.coverImage} alt="" /> : <div className="freebie-doc"><span>PDF</span><b>{f.title}</b></div>}
+      </div>
+      <div>
+        <div className="eyebrow">Free download</div>
+        <h2>{f.title}</h2>
+        <p className="muted">{f.summary}</p>
+        {!compact && f.includes.length > 0 && <ul className="checks">{f.includes.map((x) => <li key={x}>{x}</li>)}</ul>}
+        <SubscribeForm source={source} freebie={f.slug} button={f.buttonText || "Get it free"} />
+        <p className="small muted" style={{ marginTop: ".7rem" }}>You also get the weekly newsletter. Unsubscribe any time.</p>
+      </div>
+    </section>
+  );
+}
+
+/** A slowly turning circular stamp, e.g. around a portrait: "NAME • TOPIC • TOPIC •". */
+export function Stamp({ text, center = "✦" }: { text: string; center?: string }) {
+  const words = `${text} • `.repeat(Math.max(1, Math.ceil(56 / (text.length + 3))));
+  return (
+    <span className="stamp" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <defs><path id="stamp-circle" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0" /></defs>
+        <text><textPath href="#stamp-circle" textLength="477">{words}</textPath></text>
+      </svg>
+      <b>{center}</b>
+    </span>
   );
 }

@@ -8,7 +8,7 @@ import { SearchModal } from "@/components/SearchModal";
 import { Effects } from "@/components/Effects";
 import { CookieNotice } from "@/components/Client";
 
-export default async function SiteLayout({ children }: LayoutProps<"/">) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { settings: s, navLinks } = await getSite();
   const [first, rest] = splitOnce(s.siteName);
   const ext = (newTab: boolean) => (newTab ? { target: "_blank", rel: "noopener" } : {});
@@ -38,11 +38,15 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
             <Link href="/categories">Categories</Link>
             {s.navCourses && <Link href="/courses">Courses</Link>}
             {s.navResources && <Link href="/resources">Tools &amp; resources</Link>}
+            {s.navProjects && <Link href="/projects">Projects</Link>}
+            {s.navInterview && <Link href="/interview">Interview prep</Link>}
             <a href="/rss.xml">RSS feed</a>
           </div>
           <div>
             <h4>Connect</h4>
+            {s.topmateUrl && <a href={s.topmateUrl} target="_blank" rel="noopener">Book a 1:1 call ↗</a>}
             {s.navNewsletter && <Link href="/newsletter">Newsletter</Link>}
+            {s.navNewsletter && <Link href="/free">Free downloads</Link>}
             {s.navAbout && <Link href="/about">About</Link>}
             {s.navSponsor && <Link href="/sponsor">Sponsor</Link>}
             <Link href="/contact">Contact</Link>

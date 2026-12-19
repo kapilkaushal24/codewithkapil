@@ -159,7 +159,7 @@ function Field({ f, value, error, onChange, options, hasSecret }: {
     input = <MarkdownEditor id={id} value={str} onChange={onChange} />;
   } else if (f.kind === "TextArea") {
     input = <textarea id={id} rows={4} value={str} onChange={(e) => onChange(e.target.value)} />;
-  } else if (f.kind === "Image") {
+  } else if (f.kind === "Image" || f.kind === "File") {
     const upload = async (file: File) => {
       const body = new FormData(); body.append("files", file);
       try {
@@ -169,10 +169,10 @@ function Field({ f, value, error, onChange, options, hasSecret }: {
     };
     input = (
       <div className="image-field">
-        {str && <img src={str} alt="" />}
+        {str && f.kind === "Image" && <img src={str} alt="" />}
         <div>
           <input id={id} value={str} placeholder="/uploads/… or https://…" onChange={(e) => onChange(e.target.value)} />
-          <input type="file" accept="image/*" aria-label={`Upload ${f.label}`} onChange={(e) => { const file = e.target.files?.[0]; if (file) upload(file); e.target.value = ""; }} />
+          <input type="file" accept={f.kind === "Image" ? "image/*" : ".pdf,.zip,image/*"} aria-label={`Upload ${f.label}`} onChange={(e) => { const file = e.target.files?.[0]; if (file) upload(file); e.target.value = ""; }} />
         </div>
       </div>
     );

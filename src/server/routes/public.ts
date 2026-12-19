@@ -2,7 +2,7 @@ import "server-only";
 import { one, sql } from "../db";
 import { markdownHtml, renderMarkdown } from "../markdown";
 import { fillStats, getCounts, getSettings, navLinks } from "../site";
-import { csv, embedUrl, lines, notFound, readMinutes } from "../util";
+import { csv, embedUrl, lines, notFound, pairs, readMinutes } from "../util";
 import type { Route } from "../router";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -21,14 +21,28 @@ const postCard = (p: Row) => ({
 });
 
 const COURSE_SELECT = `select c.*, (select count(*)::int from lessons l join modules m on m.id = l."moduleId"
-  where m."courseId" = c.id and l."isPublished") as "lessonCount" from courses c`;
+  where m."courseId" = c.id and l."isPublished") as "lessonCount",
+  (select count(*)::int from lessons l join modules m on m.id = l."moduleId" where m."courseId" = c.id) as "plannedLessons" from courses c`;
 const courseCard = (c: Row) => ({
   id: c.id, title: c.title, slug: c.slug, summary: c.summary, coverImage: c.coverImage, status: c.status, level: c.level,
-  isFree: c.isFree, price: c.price, techTag: c.techTag, hours: c.hours, lessons: c.lessonCount,
+  isFree: c.isFree, price: c.price, techTag: c.techTag, hours: c.hours, lessons: c.lessonCount, plannedLessons: c.plannedLessons,
 });
+const projectDto = (p: Row) => ({ id: p.id, name: p.name, summary: p.summary, tags: csv(p.tags), repoUrl: p.repoUrl, demoUrl: p.demoUrl, icon: p.icon });
+
+/** Tools grouped by category, in their sort order. */
+function groupTools(tools: Row[]) {
+  const groups: { name: string; items: ReturnType<typeof toolDto>[] }[] = [];
+  for (const t of tools) {
+    let g = groups.find((x) => x.name === t.category);
+    if (!g) groups.push((g = { name: t.category, items: [] }));
+    g.items.push(toolDto(t));
+  }
+  return groups;
+}
 
 const faqDto = (f: Row) => ({ id: f.id, question: f.question, answerHtml: markdownHtml(f.answer) });
 const testimonialDto = (t: Row) => ({ id: t.id, name: t.name, role: t.role, quote: t.quote, avatar: t.avatar });
+const freebieDto = (f: Row) => ({ id: f.id, featured: f.isFeatured, title: f.title, slug: f.slug, summary: f.summary, includes: lines(f.includes), coverImage: f.coverImage, buttonText: f.buttonText });
 const toolDto = (t: Row) => ({ id: t.id, name: t.name, description: t.description, url: t.url, category: t.category, icon: t.icon });
 const faqs = (page: string, extra = "", params: unknown[] = []) =>
   sql(`select * from faqs where page = $1 ${extra} order by "sortOrder"`, [page, ...params]);
@@ -56,15 +70,20 @@ export const publicRoutes: Route[] = [
   ["GET", "/api/home", {}, async () => {
     const s = await getSettings();
     const spotlight = s.showSpotlight ? await one<Row>(`${POST_SELECT} where ${PUBLISHED} order by p."isFeatured" desc, p."publishedAt" desc limit 1`) : null;
-    const [recent, courses, tools, testimonials] = await Promise.all([
+    const [recent, courses, tools, testimonials, projects, quiz] = await Promise.all([
       sql<Row>(`${POST_SELECT} where ${PUBLISHED} and p.id <> $1 order by p."publishedAt" desc limit $2`, [spotlight?.id ?? 0, Math.max(1, s.homePostCount)]),
       sql<Row>(`${COURSE_SELECT} where c.status <> 'Draft' order by case c.status when 'Active' then 1 else 2 end, c."sortOrder" limit 3`),
       sql<Row>(`select * from tools where "isActive" and "isFeatured" order by "sortOrder" limit 6`),
       sql<Row>(`select * from testimonials where "isActive" order by "sortOrder" limit 6`),
+      sql<Row>(`select * from projects where "isActive" and "isFeatured" order by "sortOrder" limit 3`),
+      one<Row>(`select count(*)::int as n, count(distinct topic)::int as topics from interview_questions where "isActive"`),
     ]);
+    const freebie = await one<Row>(`select * from freebies where "isActive" and "isFeatured" order by "sortOrder", id limit 1`);
     return {
       spotlight: spotlight ? postCard(spotlight) : null, recent: recent.map(postCard), courses: courses.map(courseCard),
       tools: tools.map(toolDto), testimonials: testimonials.map(testimonialDto),
+      projects: projects.map(projectDto), freebie: freebie ? freebieDto(freebie) : null, interview: { questions: quiz?.n ?? 0, topics: quiz?.topics ?? 0 },
+      toolCount: Number((await one<Row>(`select count(*)::int as n from tools where "isActive"`))!.n),
     };
   }],
 
@@ -125,6 +144,43 @@ export const publicRoutes: Route[] = [
   }],
 
   // ── Categories & tags ──
+  // ── Free downloads ──
+  ["GET", "/api/free", {}, async () => (await sql<Row>(`select * from freebies where "isActive" order by "sortOrder", id`)).map(freebieDto)],
+  ["GET", "/api/free/:slug", {}, async ({ params }) => {
+    const f = await one<Row>(`select * from freebies where slug = $1 and "isActive"`, [params.slug]);
+    if (!f) throw notFound();
+    return freebieDto(f);
+  }],
+
+  // ── Topic hubs: everything about one category ──
+  ["GET", "/api/topics/:slug", {}, async ({ params }) => {
+    const c = await one<Row>(`select * from categories where slug = $1`, [params.slug]);
+    if (!c) throw notFound();
+    const posts = await sql<Row>(`${POST_SELECT} where ${PUBLISHED} and p."categoryId" = $1 order by p."publishedAt" desc`, [c.id]);
+    const courses = await sql<Row>(`${COURSE_SELECT} where c."categoryId" = $1 and c.status <> 'Draft' order by c."sortOrder"`, [c.id]);
+    type Series = { name: string; posts: { title: string; slug: string }[] };
+    const series = new Map<string, Series>();
+    for (const p of [...posts].reverse()) {
+      if (!p.series) continue;
+      const s: Series = series.get(p.series) ?? { name: String(p.series), posts: [] };
+      s.posts.push({ title: p.title, slug: p.slug });
+      series.set(p.series, s);
+    }
+    const start = posts.filter((p) => p.isFeatured || p.isPopular).slice(0, 3);
+    const tags = new Map<string, number>();
+    for (const p of posts) for (const t of csv(p.tags)) tags.set(t, (tags.get(t) ?? 0) + 1);
+    const others = await sql<Row>(`select c.name, c.slug, c.color, (select count(*)::int from posts p where p."categoryId" = c.id and p."isPublished") as count
+      from categories c where c.id <> $1 order by c."sortOrder"`, [c.id]);
+    return {
+      category: catDto(c), count: posts.length,
+      start: (start.length ? start : posts.slice(0, 3)).map(postCard),
+      posts: posts.map(postCard), courses: courses.map(courseCard),
+      series: [...series.values()].filter((s) => s.posts.length > 1),
+      tags: [...tags].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([name, count]) => ({ name, count })),
+      others,
+    };
+  }],
+
   ["GET", "/api/categories", {}, async () => {
     const categories = await sql<Row>(`select c.id, c.name, c.slug, c.description, c.color,
       (select count(*)::int from posts p where p."categoryId" = c.id and p."isPublished") as count from categories c order by c."sortOrder"`);
@@ -145,7 +201,12 @@ export const publicRoutes: Route[] = [
   ["GET", "/api/courses", {}, async () => {
     const courses = await sql<Row>(`${COURSE_SELECT} where c.status <> 'Draft' order by c."sortOrder"`);
     const active = courses.filter((c) => c.status === "Active");
+    const s = await getSettings();
     return {
+      startHere: pairs(s.startHere as string).map((p) => {
+        const [text, link] = p.label.split("|").map((x) => x.trim());
+        return { title: p.value, text: text ?? "", link: link || null };
+      }),
       active: active.map(courseCard), soon: courses.filter((c) => c.status === "ComingSoon").map(courseCard),
       lessons: active.reduce((n, c) => n + c.lessonCount, 0), allFree: active.every((c) => c.isFree),
       faqs: (await faqs("Courses", `and "courseId" is null`)).map(faqDto),
@@ -223,7 +284,10 @@ export const publicRoutes: Route[] = [
   ["GET", "/api/about", {}, async () => {
     const s = await getSettings();
     const cats = await sql<Row>(`select name, slug from categories`);
+    const tools = s.showToolkitOnAbout ? await sql<Row>(`select * from tools where "isActive" order by "sortOrder"`) : [];
     return {
+      timeline: pairs(s.aboutTimeline as string).map((p) => ({ year: p.value, text: p.label })),
+      toolkit: groupTools(tools),
       html: markdownHtml(s.aboutContent as string), stats: await fillStats(s.homeStats),
       topics: csv(s.aboutTopics as string).map((t) => {
         const cat = cats.find((c) => c.name.toLowerCase() === t.toLowerCase());
@@ -234,14 +298,28 @@ export const publicRoutes: Route[] = [
   }],
 
   ["GET", "/api/resources", {}, async () => {
-    const tools = await sql<Row>(`select * from tools where "isActive" order by "sortOrder"`);
-    const groups: { name: string; items: ReturnType<typeof toolDto>[] }[] = [];
-    for (const t of tools) {
-      let g = groups.find((x) => x.name === t.category);
-      if (!g) groups.push((g = { name: t.category, items: [] }));
-      g.items.push(toolDto(t));
-    }
-    return groups;
+    return groupTools(await sql<Row>(`select * from tools where "isActive" order by "sortOrder"`));
+  }],
+
+  // ── Projects & interview prep ──
+  ["GET", "/api/projects", {}, async () => (await sql<Row>(`select * from projects where "isActive" order by "sortOrder", id`)).map(projectDto)],
+
+  ["GET", "/api/interview", {}, async () => {
+    const rows = await sql<Row>(`select * from interview_questions where "isActive" order by topic, "sortOrder", id`);
+    const questions = rows.map((r) => ({
+      id: r.id, topic: r.topic, difficulty: r.difficulty, question: r.question, options: lines(r.options),
+      correct: Math.max(0, Number(r.correctOption) - 1), explanationHtml: markdownHtml(r.explanation), learnUrl: r.learnUrl || null,
+    })).filter((q) => q.options.length >= 2);
+    const topics = [...new Set(questions.map((q) => q.topic))];
+    // where to study each topic: its topic hub when a category matches the name, otherwise a blog search
+    const cats = await sql<Row>(`select name, slug from categories`);
+    const study = Object.fromEntries(topics.map((t) => {
+      const k = t.toLowerCase();
+      const c = cats.find((x) => String(x.name).toLowerCase() === k) ?? cats.find((x) => String(x.name).toLowerCase().split(/[^a-z0-9.#]+/).includes(k));
+      return [t, c ? { label: c.name, url: `/topics/${c.slug}` } : { label: t, url: `/blog?q=${encodeURIComponent(t)}` }];
+    }));
+    const freebie = await one<Row>(`select * from freebies where "isActive" and "isFeatured" order by "sortOrder", id limit 1`);
+    return { questions, topics, study, freebie: freebie ? freebieDto(freebie) : null };
   }],
 
   // ── Search (Ctrl+K) ──

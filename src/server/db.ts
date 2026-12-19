@@ -12,7 +12,7 @@ import { ENTITIES, SYSTEM_TABLES, type EntityDef, type FieldDef } from "./regist
 type Row = Record<string, unknown>;
 interface Client { query(text: string, params?: unknown[]): Promise<Row[]> }
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 6;
 
 const g = globalThis as unknown as { __cwkDb?: Promise<Client>; __cwkReady?: Promise<string> };
 
@@ -72,6 +72,7 @@ const FOREIGN_KEYS = [
   `alter table lessons add constraint lessons_module foreign key ("moduleId") references modules(id) on delete cascade`,
   `alter table testimonials add constraint testimonials_course foreign key ("courseId") references courses(id) on delete set null`,
   `alter table faqs add constraint faqs_course foreign key ("courseId") references courses(id) on delete set null`,
+  `alter table courses add constraint courses_category foreign key ("categoryId") references categories(id) on delete set null`,
 ];
 
 /** Creates the tables and starter content once. Returns the secret used to sign admin sessions. */
@@ -81,21 +82,29 @@ export function ready(): Promise<string> {
 }
 
 async function setup(): Promise<string> {
+  let previous = 0;
   try {
     const rows = await raw(`select version, secret from app_meta limit 1`);
     if (rows[0] && Number(rows[0].version) >= SCHEMA_VERSION) return String(rows[0].secret);
+    previous = Number(rows[0]?.version ?? 0);
   } catch { /* first run: the table does not exist yet */ }
 
   await raw(`create table if not exists app_meta (version integer not null, secret text not null)`);
   for (const e of ENTITIES) await raw(createTable(e));
   for (const s of SYSTEM_TABLES) await raw(s);
   for (const e of ENTITIES) for (const ix of e.indexes ?? []) await raw(ix);
+  // fields added to the registry after a table was created become new columns
+  const columns = await raw(`select table_name, column_name from information_schema.columns where table_schema = current_schema()`);
+  const have = new Set(columns.map((c) => `${c.table_name}.${c.column_name}`));
+  for (const e of ENTITIES) {
+    for (const fd of e.fields) if (!have.has(`${e.table}.${fd.name}`)) await raw(`alter table ${e.table} add column ${q(fd.name)} ${columnType(fd)}`);
+  }
   for (const fk of FOREIGN_KEYS) {
     try { await raw(fk); } catch { /* constraint already exists */ }
   }
 
   const { seed } = await import("./seed");
-  await seed(raw);
+  await seed(raw, previous);
 
   const existing = await raw(`select secret from app_meta limit 1`);
   if (existing[0]) {

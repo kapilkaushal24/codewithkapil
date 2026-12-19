@@ -46,7 +46,8 @@ export const iso = (v: unknown) => (v == null ? null : v instanceof Date ? v.toI
 
 /** Public site root for links in emails and feeds: the configured Site URL, or the address of the current request. */
 export function baseUrl(siteUrl: string | null | undefined, req?: Request) {
-  if (siteUrl && siteUrl.trim() && !siteUrl.includes("localhost:5001")) return siteUrl.trim().replace(/\/+$/, "");
+  const v = siteUrl?.trim().replace(/\/+$/, "");
+  if (v) return /^https?:\/\//i.test(v) ? v : `https://${v}`;
   if (req) return new URL(req.url).origin;
   if (process.env.URL) return process.env.URL.replace(/\/+$/, ""); // Netlify sets URL to the site's main address
   return "http://localhost:3000";

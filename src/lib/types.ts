@@ -6,15 +6,17 @@ export interface Settings {
   heroEyebrow: string; heroHeadline: string; heroHighlight: string; heroSubheadline: string;
   heroPrimaryText: string; heroPrimaryUrl: string; heroSecondaryText: string; heroSecondaryUrl: string;
   homeStats: string; showSpotlight: boolean; showTestimonials: boolean; showToolsOnHome: boolean; homePostCount: number;
-  navCourses: boolean; navNewsletter: boolean; navResources: boolean; navSponsor: boolean; navAbout: boolean; navCtaText: string;
+  showProjectsOnHome: boolean; showInterviewOnHome: boolean; showWhyFree: boolean; whyFreeTitle: string; whyFreeText: string;
+  navCourses: boolean; navNewsletter: boolean; navResources: boolean; navSponsor: boolean; navAbout: boolean; navProjects: boolean; navInterview: boolean; navCtaText: string;
   blogIntro: string; postsPerPage: number; discussionUrl: string | null;
-  coursesIntro: string;
+  articleSponsorOn: boolean; articleSponsorName: string; articleSponsorLogo: string | null; articleSponsorText: string; articleSponsorUrl: string | null;
+  coursesIntro: string; startHere: string; interviewIntro: string; projectsIntro: string;
   newsletterName: string; newsletterPitch: string; newsletterSchedule: string; newsletterTopics: string;
-  subscriberOffset: number; showSubscriberCount: boolean; doubleOptIn: boolean;
+  subscriberOffset: number; showSubscriberCount: boolean; doubleOptIn: boolean; newsletterFormat: string;
   sponsorIntro: string; sponsorMetrics: string; sponsorSteps: string; sponsorLogos: string;
-  aboutContent: string; aboutTopics: string;
+  aboutContent: string; aboutTopics: string; aboutTimeline: string; showToolkitOnAbout: boolean;
   contactEmail: string | null; contactResponseNote: string; contactIntents: string;
-  linkedInUrl: string | null; gitHubUrl: string | null; youTubeUrl: string | null; xUrl: string | null; instagramUrl: string | null; tipJarUrl: string | null;
+  linkedInUrl: string | null; gitHubUrl: string | null; youTubeUrl: string | null; xUrl: string | null; instagramUrl: string | null; topmateUrl: string | null; tipJarUrl: string | null;
   siteUrl: string; metaDescription: string; ogImage: string | null; footerText: string; cookieBanner: boolean; headHtml: string | null;
 }
 
@@ -34,7 +36,7 @@ export interface PostCard {
 export interface CourseCard {
   id: number; title: string; slug: string; summary: string | null; coverImage: string | null;
   status: "Draft" | "Active" | "ComingSoon"; level: string; isFree: boolean; price: string | null;
-  techTag: string | null; hours: number; lessons: number;
+  techTag: string | null; hours: number; lessons: number; plannedLessons: number;
 }
 
 export interface Faq { id: number; question: string; answerHtml: string }
@@ -43,7 +45,14 @@ export interface Tool { id: number; name: string; description: string | null; ur
 export interface TocItem { level: number; id: string; text: string }
 export interface SlugLink { title: string; slug: string }
 
-export interface HomePayload { spotlight: PostCard | null; recent: PostCard[]; courses: CourseCard[]; tools: Tool[]; testimonials: Testimonial[] }
+export interface Project { id: number; name: string; summary: string; tags: string[]; repoUrl: string | null; demoUrl: string | null; icon: string }
+export interface ToolGroup { name: string; items: Tool[] }
+export interface HomePayload {
+  spotlight: PostCard | null; recent: PostCard[]; courses: CourseCard[]; tools: Tool[]; testimonials: Testimonial[];
+  projects: Project[]; interview: { questions: number; topics: number }; toolCount: number; freebie: Freebie | null;
+}
+export interface InterviewQuestion { id: number; topic: string; difficulty: string; question: string; options: string[]; correct: number; explanationHtml: string; learnUrl: string | null }
+export interface Freebie { id: number; featured: boolean; title: string; slug: string; summary: string; includes: string[]; coverImage: string | null; buttonText: string }
 
 export interface PostList {
   items: PostCard[]; total: number; page: number; pages: number;

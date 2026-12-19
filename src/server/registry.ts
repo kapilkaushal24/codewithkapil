@@ -6,7 +6,7 @@ import "server-only";
  */
 
 export type FieldType = "string" | "text" | "int" | "bool" | "datetime" | "enum";
-export type FieldKind = "Auto" | "TextArea" | "Markdown" | "Image" | "Color" | "Lookup" | "Password";
+export type FieldKind = "Auto" | "TextArea" | "Markdown" | "Image" | "File" | "Color" | "Lookup" | "Password";
 
 export interface FieldDef {
   name: string;
@@ -52,6 +52,7 @@ export interface EntityDef {
 export const COURSE_STATUS = ["Draft", "Active", "ComingSoon"];
 export const FAQ_PAGES = ["General", "Newsletter", "Sponsor", "Courses", "About"];
 export const NAV_LOCATIONS = ["Header", "Footer"];
+export const DIFFICULTIES = ["Beginner", "Intermediate", "Advanced"];
 
 const f = (name: string, label: string, type: FieldType, extra: Partial<FieldDef> = {}): FieldDef => ({ name, label, type, ...extra });
 const str = (name: string, label: string, extra: Partial<FieldDef> = {}) => f(name, label, "string", { default: "", ...extra });
@@ -124,6 +125,7 @@ export const ENTITIES: EntityDef[] = [
       ...grouped("Details", [
         f("status", "Status", "enum", { enumValues: COURSE_STATUS, list: true, default: "Draft" }),
         str("level", "Level", { list: true, default: "All levels" }),
+        f("categoryId", "Topic", "int", { kind: "Lookup", lookup: "categories", nullable: true, default: null, help: "Shows this course on the topic's hub page." }),
         bool("isFree", "Free", true),
         opt("price", "Price", { help: "Shown when the course is not free, e.g. '$49'." }),
         opt("enrollUrl", "Enrol / buy link", { help: "Where to buy or enrol when not free." }),
@@ -260,6 +262,53 @@ export const ENTITIES: EntityDef[] = [
     ],
   },
   {
+    key: "projects", table: "projects", title: "Projects", singular: "project", icon: "🧪", section: "Content", orderBy: `"sortOrder", id`,
+    hint: "Open-source kits, sample apps and things you've built. Shown on /projects and the home page.",
+    fields: [
+      str("name", "Name", { required: true, list: true }),
+      area("summary", "Summary", { help: "One or two lines for the card." }),
+      opt("tags", "Tech", { list: true, help: "Comma separated, e.g. .NET 10, Aspire, Azure." }),
+      opt("repoUrl", "Source code URL", { help: "GitHub or other repository link." }),
+      opt("demoUrl", "Live demo / article URL"),
+      str("icon", "Icon", { default: "🧪", help: "An emoji or short text shown as the icon." }),
+      bool("isFeatured", "Show on home page", true, { list: true }),
+      bool("isActive", "Visible", true, { list: true }),
+      sort,
+    ],
+  },
+  {
+    key: "freebies", table: "freebies", title: "Free downloads", singular: "download", icon: "🎁", section: "Newsletter", orderBy: `"sortOrder", id`, slugFrom: "title",
+    hint: "Free PDFs, checklists or templates people get when they subscribe. Each one has its own page at /free/<slug>.",
+    fields: [
+      str("title", "Title", { required: true, list: true }),
+      str("slug", "Slug", { help: "Leave empty to generate from the title." }),
+      area("summary", "Summary", { help: "One or two lines for cards and the page intro." }),
+      area("includes", "What's inside", { help: "One item per line." }),
+      img("coverImage", "Cover image"),
+      str("fileUrl", "File", { required: true, kind: "File", help: "Upload the PDF/ZIP here, or paste a link to it." }),
+      str("buttonText", "Button text", { default: "Send me the free download" }),
+      bool("isFeatured", "Promote on home, blog posts and newsletter page", true, { list: true }),
+      bool("isActive", "Visible", true, { list: true }),
+      sort,
+    ],
+    indexes: [`create unique index if not exists freebies_slug on freebies(slug)`],
+  },
+  {
+    key: "interview-questions", table: "interview_questions", title: "Interview questions", singular: "question", icon: "🎯", section: "Content", orderBy: `topic, "sortOrder", id`,
+    hint: "Questions for the free interview-prep quiz at /interview.",
+    fields: [
+      str("question", "Question", { required: true, list: true }),
+      str("topic", "Topic", { list: true, default: ".NET", help: "Questions are grouped and filtered by topic." }),
+      f("difficulty", "Difficulty", "enum", { enumValues: DIFFICULTIES, list: true, default: "Intermediate" }),
+      area("options", "Answer options", { required: true, help: "One option per line (2 to 6)." }),
+      int("correctOption", "Correct option number", 1, { help: "1 = the first line above." }),
+      md("explanation", "Explanation", { help: "Shown after the visitor answers." }),
+      opt("learnUrl", "Learn more link", { help: "Optional article or lesson suggested when someone gets this wrong." }),
+      bool("isActive", "Visible", true, { list: true }),
+      sort,
+    ],
+  },
+  {
     key: "settings", table: "settings", title: "Site settings", singular: "settings", icon: "⚙️", section: "Settings", orderBy: "id", canCreate: false, canDelete: false,
     fields: [
       ...grouped("Brand", [
@@ -298,12 +347,19 @@ export const ENTITIES: EntityDef[] = [
         bool("showTestimonials", "Show testimonials", true),
         bool("showToolsOnHome", "Show tools section", true),
         int("homePostCount", "Recent posts on home", 6),
+        bool("showProjectsOnHome", "Show projects section", true),
+        bool("showInterviewOnHome", "Show interview-prep teaser", true),
+        bool("showWhyFree", "Show “why free” section", true),
+        str("whyFreeTitle", "“Why free” title", { default: "Why is everything free?" }),
+        area("whyFreeText", "“Why free” text"),
       ]),
       ...grouped("Navigation", [
         bool("navCourses", "Show Courses", true),
         bool("navNewsletter", "Show Newsletter", true),
         bool("navResources", "Show Resources", true),
         bool("navSponsor", "Show Sponsor", true),
+        bool("navProjects", "Show Projects", true),
+        bool("navInterview", "Show Interview prep", true),
         bool("navAbout", "Show About", true),
         str("navCtaText", "Subscribe button text", { default: "Subscribe" }),
       ]),
@@ -311,8 +367,20 @@ export const ENTITIES: EntityDef[] = [
         str("blogIntro", "Blog intro"),
         int("postsPerPage", "Posts per page", 9),
         opt("discussionUrl", "Discussion link", { help: "Link shown under every article, e.g. a GitHub Discussions page." }),
+        bool("articleSponsorOn", "Show a sponsor slot in articles", true),
+        str("articleSponsorName", "Article sponsor name", { help: "Leave empty to promote your own sponsor page instead." }),
+        img("articleSponsorLogo", "Article sponsor logo"),
+        area("articleSponsorText", "Article sponsor message"),
+        opt("articleSponsorUrl", "Article sponsor link"),
       ]),
-      ...grouped("Courses", [str("coursesIntro", "Courses intro")]),
+      ...grouped("Courses", [
+        str("coursesIntro", "Courses intro"),
+        area("startHere", "“Where should I start?” cards", { help: "One card per line: 'title | text | link'." }),
+      ]),
+      ...grouped("Interview prep", [
+        str("interviewIntro", "Interview prep intro"),
+        str("projectsIntro", "Projects page intro"),
+      ]),
       ...grouped("Newsletter", [
         str("newsletterName", "Newsletter name", { default: "The Kapil Brief" }),
         area("newsletterPitch", "Newsletter pitch"),
@@ -321,6 +389,7 @@ export const ENTITIES: EntityDef[] = [
         int("subscriberOffset", "Subscriber count offset", 0, { help: "Added to the real confirmed-subscriber count on the site (for readers you bring from another list)." }),
         bool("showSubscriberCount", "Show subscriber count", true),
         bool("doubleOptIn", "Require email confirmation (double opt-in)", true),
+        area("newsletterFormat", "What's in each issue", { help: "One per line: 'title | text'. Shown on the newsletter page and home page." }),
       ]),
       ...grouped("Sponsor", [
         md("sponsorIntro", "Sponsor page intro"),
@@ -331,6 +400,8 @@ export const ENTITIES: EntityDef[] = [
       ...grouped("About", [
         md("aboutContent", "About page content"),
         str("aboutTopics", "Topics I write about", { help: "Comma separated topics shown as cards." }),
+        area("aboutTimeline", "Timeline", { help: "One milestone per line: 'year | what happened'." }),
+        bool("showToolkitOnAbout", "Show my AI toolkit (from Tools & resources)", true),
       ]),
       ...grouped("Contact & social", [
         opt("contactEmail", "Public email"),
@@ -341,6 +412,7 @@ export const ENTITIES: EntityDef[] = [
         opt("youTubeUrl", "YouTube URL"),
         opt("xUrl", "X / Twitter URL"),
         opt("instagramUrl", "Instagram URL"),
+        opt("topmateUrl", "Book-a-call URL (Topmate)", { help: "Shown as “Book a 1:1 call” on the home, about and contact pages." }),
         opt("tipJarUrl", "Buy-me-a-coffee URL"),
       ]),
       ...grouped("SEO & footer", [
@@ -352,11 +424,12 @@ export const ENTITIES: EntityDef[] = [
         area("headHtml", "Extra <head> HTML", { nullable: true, default: null, help: "Raw HTML added to <head>, e.g. an analytics snippet. Only admins can edit this." }),
       ]),
       ...grouped("Email (SMTP)", [
-        opt("smtpHost", "SMTP host", { help: "Leave empty to skip sending; links are then written to the server log." }),
+        opt("resendApiKey", "Resend API key (easiest)", { kind: "Password", help: "Free at resend.com (3,000 emails a month). Paste the key here, or set RESEND_API_KEY on Netlify. When set, the SMTP fields below are ignored." }),
+        opt("smtpHost", "SMTP host", { help: "Or use SMTP, e.g. smtp.gmail.com with a Gmail app password. Leave everything empty and new subscribers are confirmed straight away, with no email." }),
         int("smtpPort", "SMTP port", 587),
         opt("smtpUser", "SMTP username"),
         opt("smtpPassword", "SMTP password", { kind: "Password" }),
-        opt("smtpFrom", "From address"),
+        opt("smtpFrom", "From address", { help: "e.g. newsletter@yourdomain.com. With Resend, leave empty to test from onboarding@resend.dev (it can only email your own Resend account address)." }),
         bool("smtpSsl", "Use SSL/TLS (port 465)", false, { help: "Turn on for port 465. Leave off for port 587 (STARTTLS is used automatically)." }),
         bool("notifyOnContact", "Email me on new contact messages", true),
       ]),

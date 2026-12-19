@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoMark } from "@/components/LogoMark";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -56,7 +57,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <AdminCtx.Provider value={ctx}>
       <div className="admin-shell">
         <aside className={`admin-side${sideOpen ? " open" : ""}`}>
-          <Link className="brand" href="/admin"><span className="brand-mark">K</span><span className="brand-name">Admin</span></Link>
+          <Link className="brand" href="/admin"><LogoMark animate={false} /><span className="brand-name">Admin</span></Link>
           <nav>
             <Link className={isActive("/admin") ? "active" : undefined} href="/admin">📊 Dashboard</Link>
             {sections.map((section) => (

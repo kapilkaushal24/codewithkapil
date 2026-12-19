@@ -21,7 +21,7 @@ export default async function Categories() {
       <section className="container section-tight">
         <div className="grid grid-3">
           {d.categories.map((c) => (
-            <Link key={c.id} className="card cat-card" href={`/blog?category=${c.slug}`} style={{ "--chip": c.color } as React.CSSProperties}>
+            <Link key={c.id} className="card cat-card" href={`/topics/${c.slug}`} style={{ "--chip": c.color } as React.CSSProperties}>
               <span className="cat-dot" />
               <h3>{c.name}</h3>
               <p className="muted small">{c.description}</p>
