@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import { api, getSite } from "@/lib/api";
+import type { CourseCard as Course, Faq } from "@/lib/types";
+import { plural } from "@/lib/format";
+import { CourseCard, CtaCompact, FaqList } from "@/components/Bits";
+
+interface CoursesPayload { active: Course[]; soon: Course[]; lessons: number; allFree: boolean; faqs: Faq[] }
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings: s } = await getSite();
+  return { title: "Courses", description: s.coursesIntro };
+}
+
+export default async function Courses() {
+  const [{ settings: s }, data] = await Promise.all([getSite(), api<CoursesPayload>("/api/courses")]);
+  return (
+    <>
+      <section className="page-head container">
+        <div className="eyebrow">{plural(data.active.length, "course")} · {data.lessons} lessons{data.allFree ? " · all free" : ""}</div>
+        <h1>Free <span className="serif">courses</span></h1>
+        <p className="lead">{s.coursesIntro}</p>
+      </section>
+      <section className="container section-tight">
+        <div className="grid grid-3">{data.active.map((c) => <CourseCard key={c.id} c={c} />)}</div>
+      </section>
+      {data.soon.length > 0 && (
+        <section className="container section">
+          <div className="section-head"><h2>Coming next</h2></div>
+          <div className="grid grid-3">{data.soon.map((c) => <CourseCard key={c.id} c={c} />)}</div>
+          {s.navNewsletter && <div style={{ marginTop: "2rem" }}><CtaCompact title="Get notified when new courses launch" text="Subscribers hear first." source="courses-notify" /></div>}
+        </section>
+      )}
+      {data.faqs.length > 0 && (
+        <section className="container section narrow">
+          <div className="section-head"><h2>Questions</h2></div>
+          <FaqList items={data.faqs} />
+        </section>
+      )}
+    </>
+  );
+}

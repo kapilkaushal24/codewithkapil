@@ -1,0 +1,106 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Fragment } from "react";
+import { api, getSite } from "@/lib/api";
+import type { PostList } from "@/lib/types";
+import { plural } from "@/lib/format";
+import { PostCard } from "@/components/Bits";
+import { SubscribeForm } from "@/components/SubscribeForm";
+
+type Search = { category?: string; tag?: string; q?: string; page?: string };
+
+function query(sp: Search) {
+  const p = new URLSearchParams();
+  for (const k of ["category", "tag", "q", "page"] as const) if (sp[k]) p.set(k, sp[k]!);
+  return p;
+}
+
+async function load(sp: Search) {
+  return api<PostList>(`/api/posts?${query(sp)}`);
+}
+
+export async function generateMetadata({ searchParams }: PageProps<"/blog">): Promise<Metadata> {
+  const sp = (await searchParams) as Search;
+  const [{ settings: s }, data] = await Promise.all([getSite(), load(sp)]);
+  return { title: data.current ? `${data.current.name} articles` : "Blog", description: data.current?.description ?? s.blogIntro };
+}
+
+export default async function Blog({ searchParams }: PageProps<"/blog">) {
+  const sp = (await searchParams) as Search;
+  const [{ settings: s }, data] = await Promise.all([getSite(), load(sp)]);
+  const current = data.current;
+  const pageUrl = (page: number) => {
+    const p = query({ ...sp, page: page > 1 ? String(page) : undefined });
+    const qs = p.toString();
+    return "/blog" + (qs ? `?${qs}` : "");
+  };
+
+  return (
+    <>
+      <section className="page-head container">
+        <div className="eyebrow">{plural(data.total, "article")}</div>
+        {current ? <h1>{current.name}</h1> : <h1>The <span className="serif">blog</span></h1>}
+        <p className="lead">{current?.description ?? s.blogIntro}</p>
+        <form className="blog-search" method="get" action="/blog">
+          {current && <input type="hidden" name="category" value={current.slug} />}
+          <input type="search" name="q" defaultValue={sp.q} placeholder="Search articles…" aria-label="Search articles" />
+          <button className="btn btn-ghost" type="submit">Search</button>
+        </form>
+        <div className="filter-row">
+          <Link className={`chip ${current ? "chip-soft" : "chip-active"}`} href="/blog">All</Link>
+          {data.categories.map((c) => (
+            <Link key={c.id} className={`chip ${current?.id === c.id ? "chip-active" : "chip-soft"}`} href={`/blog?category=${c.slug}`}>{c.name}</Link>
+          ))}
+        </div>
+        {(sp.tag || sp.q) && (
+          <p className="muted small">
+            Filtered by {sp.tag ? `tag “${sp.tag}” ` : ""}{sp.q ? `search “${sp.q}”` : ""} · <Link href="/blog">clear</Link>
+          </p>
+        )}
+      </section>
+
+      {data.popular.length > 0 && (
+        <section className="container section-tight">
+          <div className="section-head"><h2>Popular</h2></div>
+          <div className="popular">
+            {data.popular.map((p) => (
+              <Link key={p.id} className="card popular-item" href={`/blog/${p.slug}`}>
+                <span className="muted small">{p.category?.name}</span>
+                <strong>{p.title}</strong>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="container section-tight">
+        {data.items.length === 0 ? (
+          <div className="empty card"><h3>No articles found</h3><p className="muted">Try another search or <Link href="/blog">see all articles</Link>.</p></div>
+        ) : (
+          <div className="grid grid-3">
+            {data.items.map((p, i) => (
+              <Fragment key={p.id}>
+                <PostCard p={p} />
+                {i === 2 && s.navNewsletter && data.page === 1 && (
+                  <div className="card inline-cta">
+                    <div className="eyebrow">{s.newsletterSchedule}</div>
+                    <h3>Get {s.newsletterName}</h3>
+                    <p className="muted small">{s.newsletterPitch}</p>
+                    <SubscribeForm source="blog-list" />
+                  </div>
+                )}
+              </Fragment>
+            ))}
+          </div>
+        )}
+        {data.pages > 1 && (
+          <nav className="pager" aria-label="Pagination">
+            {data.page > 1 && <Link className="btn btn-ghost btn-sm" href={pageUrl(data.page - 1)}>← Newer</Link>}
+            <span className="muted small">Page {data.page} of {data.pages}</span>
+            {data.page < data.pages && <Link className="btn btn-ghost btn-sm" href={pageUrl(data.page + 1)}>Older →</Link>}
+          </nav>
+        )}
+      </section>
+    </>
+  );
+}

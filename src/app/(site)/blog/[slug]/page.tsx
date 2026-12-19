@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { cache } from "react";
+import { api, getSite } from "@/lib/api";
+import type { PostDetail } from "@/lib/types";
+import { formatDate } from "@/lib/format";
+import { AuthorBox, CtaCompact, PostCard } from "@/components/Bits";
+import { ShareLinks } from "@/components/Client";
+import { SubscribeForm } from "@/components/SubscribeForm";
+
+// One API call per request, shared by the metadata and the page (it also counts the view once).
+const getPost = cache((slug: string) => api<PostDetail>(`/api/posts/${encodeURIComponent(slug)}`));
+
+export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
+  const p = await getPost((await params).slug);
+  return {
+    title: p.seoTitle ?? p.title,
+    description: p.seoDescription ?? p.excerpt ?? undefined,
+    alternates: { canonical: `/blog/${p.slug}` },
+    openGraph: { type: "article", title: p.title, description: p.excerpt ?? undefined, images: p.coverImage ? [p.coverImage] : undefined, publishedTime: p.publishedAt },
+  };
+}
+
+export default async function Article({ params }: PageProps<"/blog/[slug]">) {
+  const { slug } = await params;
+  const [{ settings: s }, p] = await Promise.all([getSite(), getPost(slug)]);
+  const updated = p.updatedAt && p.updatedAt.slice(0, 10) > p.publishedAt.slice(0, 10);
+  const ld = {
+    "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt,
+    datePublished: p.publishedAt, dateModified: p.updatedAt ?? p.publishedAt,
+    author: { "@type": "Person", name: s.authorName }, image: p.coverImage ?? undefined,
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <div className="progress" aria-hidden="true"><span id="read-progress" /></div>
+      <article className="container article">
+        <header className="article-head">
+          <nav className="crumbs small">
+            <Link href="/blog">Blog</Link>
+            {p.category && <><span>/</span><Link href={`/blog?category=${p.category.slug}`}>{p.category.name}</Link></>}
+          </nav>
+          {!p.isPublished && <div className="chip chip-soft">Draft — only visible to you</div>}
+          <h1>{p.title}</h1>
+          {p.excerpt && <p className="lead">{p.excerpt}</p>}
+          <div className="meta">
+            {s.authorPhoto && <img className="avatar" src={s.authorPhoto} alt="" />}
+            <span>{s.authorName}</span><span>·</span>
+            <span>{formatDate(p.publishedAt)}</span>
+            {updated && <span>· Updated {formatDate(p.updatedAt)}</span>}
+            <span>·</span><span>{p.readMinutes} min read</span>
+          </div>
+          {p.coverImage && <img className="article-cover" src={p.coverImage} alt="" />}
+        </header>
+
+        <div className="article-grid">
+          <div className="article-main">
+            {p.seriesPosts.length > 1 && (
+              <div className="card series-box">
+                <div className="eyebrow">Series · {p.series}</div>
+                <ol>
+                  {p.seriesPosts.map((x) => (
+                    <li key={x.id} className={x.id === p.id ? "current" : undefined}><Link href={`/blog/${x.slug}`}>{x.title}</Link></li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            <div className="prose" id="article-body" dangerouslySetInnerHTML={{ __html: p.html }} />
+
+            {p.tags.length > 0 && (
+              <div className="tags">{p.tags.map((t) => <Link key={t} className="chip chip-soft" href={`/blog?tag=${encodeURIComponent(t)}`}>#{t}</Link>)}</div>
+            )}
+
+            <ShareLinks path={`/blog/${p.slug}`} title={p.title} tipJar={s.tipJarUrl} />
+
+            {(p.prev || p.next) && (
+              <nav className="prev-next">
+                {p.prev ? <Link className="card" href={`/blog/${p.prev.slug}`}><span className="muted small">← Previous</span><strong>{p.prev.title}</strong></Link> : <span />}
+                {p.next && <Link className="card right" href={`/blog/${p.next.slug}`}><span className="muted small">Next →</span><strong>{p.next.title}</strong></Link>}
+              </nav>
+            )}
+
+            {s.discussionUrl && (
+              <div className="card discuss"><strong>What&apos;s your take?</strong> <span className="muted">Questions and ideas are welcome in the</span> <a href={s.discussionUrl} target="_blank" rel="noopener">discussion board →</a></div>
+            )}
+
+            <AuthorBox s={s} />
+
+            {s.navNewsletter && <CtaCompact title="Enjoyed this? Get one like it every week." text={s.newsletterPitch} source={`post-${p.slug}`} />}
+          </div>
+          <aside className="article-side">
+            {p.toc.length > 1 && (
+              <nav className="toc card" aria-label="On this page">
+                <div className="eyebrow">On this page</div>
+                {p.toc.map((t) => <a key={t.id} className={`toc-l${t.level}`} href={`#${t.id}`}>{t.text}</a>)}
+              </nav>
+            )}
+            {s.navNewsletter && (
+              <div className="card side-sub">
+                <strong>{s.newsletterName}</strong>
+                <p className="muted small">{s.newsletterSchedule} · free</p>
+                <SubscribeForm source="post-side" />
+              </div>
+            )}
+          </aside>
+        </div>
+
+        {p.related.length > 0 && (
+          <section className="section">
+            <div className="section-head"><h2>Read <span className="serif">next</span></h2></div>
+            <div className="grid grid-3">{p.related.map((r) => <PostCard key={r.id} p={r} />)}</div>
+          </section>
+        )}
+      </article>
+    </>
+  );
+}

@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { cache } from "react";
+import { api, getSite } from "@/lib/api";
+import type { CourseDetail } from "@/lib/types";
+import { AuthorBox, CourseCard, FaqList, Quote } from "@/components/Bits";
+import { ContinueButton, CourseProgress, LessonLink } from "@/components/Progress";
+import { SubscribeForm } from "@/components/SubscribeForm";
+
+const getCourse = cache((slug: string) => api<CourseDetail>(`/api/courses/${encodeURIComponent(slug)}`));
+
+export async function generateMetadata({ params }: PageProps<"/courses/[slug]">): Promise<Metadata> {
+  const c = await getCourse((await params).slug);
+  return { title: c.title, description: c.summary ?? undefined, openGraph: { images: c.coverImage ? [c.coverImage] : undefined } };
+}
+
+export default async function CoursePage({ params }: PageProps<"/courses/[slug]">) {
+  const { slug } = await params;
+  const [{ settings: s }, c] = await Promise.all([getSite(), getCourse(slug)]);
+  const all = c.modules.flatMap((m) => m.lessons);
+  const published = all.filter((l) => l.isPublished);
+  const minutes = published.reduce((t, l) => t + l.durationMinutes, 0);
+
+  return (
+    <>
+      <section className="course-hero">
+        <div className="container course-hero-grid">
+          <div>
+            <nav className="crumbs small"><Link href="/courses">Courses</Link><span>/</span><span>{c.title}</span></nav>
+            <div className="badges">
+              {c.status === "ComingSoon" && <span className="chip chip-soft">Coming soon</span>}
+              {c.isFree ? <span className="chip chip-green">Free</span> : c.price ? <span className="chip">{c.price}</span> : null}
+              <span className="chip chip-soft">{c.level}</span>
+              {c.techTag && <span className="chip chip-soft">{c.techTag}</span>}
+            </div>
+            <h1>{c.title}</h1>
+            <p className="lead">{c.summary}</p>
+            <div className="hero-cta">
+              <ContinueButton course={c.slug} lessons={published.map((l) => l.slug)} />
+              {!c.isFree && c.enrollUrl && <a className="btn btn-primary btn-lg" href={c.enrollUrl} target="_blank" rel="noopener">Enrol {c.price}</a>}
+              {c.sourceCodeUrl && <a className="btn btn-ghost btn-lg" href={c.sourceCodeUrl} target="_blank" rel="noopener">Source code</a>}
+            </div>
+            <CourseProgress course={c.slug} total={published.length} />
+          </div>
+          <div className="card snapshot">
+            <div className="eyebrow">Course snapshot</div>
+            <dl>
+              <div><dt>Modules</dt><dd>{c.modules.length}</dd></div>
+              <div><dt>Lessons published</dt><dd>{published.length}{all.length > published.length ? ` of ${all.length}` : ""}</dd></div>
+              {c.hours > 0 ? <div><dt>Time</dt><dd>{c.hours}+ hours</dd></div> : minutes > 0 ? <div><dt>Time</dt><dd>{minutes} min</dd></div> : null}
+              <div><dt>Level</dt><dd>{c.level}</dd></div>
+              <div><dt>Cost</dt><dd>{c.isFree ? "Free" : c.price}</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <div className="container course-body">
+        <div>
+          {c.descriptionHtml && <div className="prose" dangerouslySetInnerHTML={{ __html: c.descriptionHtml }} />}
+          {c.outcomes.length > 0 && <><h2>What you&apos;ll learn</h2><ul className="checks">{c.outcomes.map((o) => <li key={o}>{o}</li>)}</ul></>}
+          {c.prerequisites.length > 0 && <><h2>Before you start</h2><ul className="bullets">{c.prerequisites.map((o) => <li key={o}>{o}</li>)}</ul></>}
+
+          {c.modules.length > 0 && (
+            <>
+              <h2>Curriculum</h2>
+              <div className="curriculum">
+                {c.modules.map((m, i) => (
+                  <details key={m.id} className="module" open={i === 0}>
+                    <summary>
+                      <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                      <span><strong>{m.title}</strong>{m.description && <><br /><span className="muted small">{m.description}</span></>}</span>
+                      <span className="muted small">{m.lessons.filter((l) => l.isPublished).length}/{m.lessons.length} available</span>
+                    </summary>
+                    <ol>
+                      {m.lessons.map((l) => (
+                        <li key={l.id}>
+                          {l.isPublished ? (
+                            <>
+                              <LessonLink course={c.slug} lesson={l.slug} title={l.title} />
+                              {l.durationMinutes > 0 && <span className="muted small">{l.durationMinutes} min</span>}
+                            </>
+                          ) : <><span className="muted">{l.title}</span><span className="chip chip-soft">Soon</span></>}
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                ))}
+              </div>
+            </>
+          )}
+
+          {c.testimonials.length > 0 && <><h2>What learners say</h2><div className="grid grid-2">{c.testimonials.map((t) => <Quote key={t.id} t={t} />)}</div></>}
+          {c.faqs.length > 0 && <><h2>FAQ</h2><FaqList items={c.faqs} /></>}
+        </div>
+        <aside>
+          <AuthorBox s={s} />
+          {s.navNewsletter && (
+            <div className="card side-sub">
+              <strong>Get new lessons by email</strong>
+              <p className="muted small">Be the first to know when a lesson goes live.</p>
+              <SubscribeForm source={`course-${c.slug}`} />
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {c.others.length > 0 && (
+        <section className="container section">
+          <div className="section-head"><h2>More courses</h2></div>
+          <div className="grid grid-2">{c.others.map((o) => <CourseCard key={o.id} c={o} />)}</div>
+        </section>
+      )}
+    </>
+  );
+}

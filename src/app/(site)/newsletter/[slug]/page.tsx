@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { cache } from "react";
+import { api, getSite } from "@/lib/api";
+import type { IssueDetail } from "@/lib/types";
+import { formatDate } from "@/lib/format";
+import { CtaCompact } from "@/components/Bits";
+
+const getIssue = cache((slug: string) => api<IssueDetail>(`/api/newsletter/${encodeURIComponent(slug)}`));
+
+export async function generateMetadata({ params }: PageProps<"/newsletter/[slug]">): Promise<Metadata> {
+  const i = await getIssue((await params).slug);
+  return { title: i.subject, description: i.preview ?? undefined };
+}
+
+export default async function Issue({ params }: PageProps<"/newsletter/[slug]">) {
+  const { slug } = await params;
+  const [{ settings: s }, i] = await Promise.all([getSite(), getIssue(slug)]);
+  return (
+    <article className="container narrow article">
+      <nav className="crumbs small"><Link href="/newsletter">{s.newsletterName}</Link><span>/</span><span>{formatDate(i.publishedAt)}</span></nav>
+      <h1>{i.subject}</h1>
+      <div className="prose" dangerouslySetInnerHTML={{ __html: i.html }} />
+      <CtaCompact title="Get the next issue in your inbox" text={`${s.newsletterSchedule}. Free.`} source={`issue-${i.slug}`} />
+    </article>
+  );
+}
