@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { insert, isForeignKeyViolation, isUniqueViolation, one, sql, update } from "../db";
+import { insert, isForeignKeyViolation, isUniqueViolation, one, onLiveData, sql, update } from "../db";
 import { createSession, hashPassword, SESSION_COOKIE, SESSION_DAYS, sessionSecret, verifyPassword } from "../auth";
 import { emailProvider, mailer, sendEmail, wrapEmail } from "../email";
 import { markdownHtml } from "../markdown";
@@ -187,6 +187,9 @@ const csvCell = (v: unknown) => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
+/** The database is shared with the live site, but uploaded files are stored at Netlify. */
+const FILES_ONLINE = "Files are stored on the live site. Open its admin panel to upload or delete them.";
+
 export const adminRoutes: Route[] = [
   // ── Sign-in ──
   ["POST", "/api/auth/login", { limit: true }, async ({ req, json }) => {
@@ -209,7 +212,7 @@ export const adminRoutes: Route[] = [
     if (!session) throw new HttpError(401, { error: "Please sign in." });
     const u = await one<Row>(`select email, "mustChangePassword" from admin_users where id = $1`, [session.uid]);
     if (!u) throw new HttpError(401, { error: "Please sign in." });
-    return { email: u.email, mustChangePassword: u.mustChangePassword };
+    return { email: u.email, mustChangePassword: u.mustChangePassword, liveData: onLiveData() };
   }],
 
   ["PUT", "/api/admin/account", { auth: true }, async ({ session, json }) => {
@@ -394,6 +397,7 @@ export const adminRoutes: Route[] = [
     }))],
 
   ["POST", "/api/admin/media", { auth: true }, async ({ req }) => {
+    if (onLiveData()) throw badRequest({ error: FILES_ONLINE });
     let form: FormData;
     try { form = await req.formData(); } catch { throw badRequest({ error: `Upload failed. Files must be smaller than ${MAX_UPLOAD_BYTES / 1024 / 1024} MB.` }); }
     const urls: string[] = [];
@@ -410,6 +414,7 @@ export const adminRoutes: Route[] = [
   }],
 
   ["DELETE", "/api/admin/media", { auth: true }, async ({ query }) => {
+    if (onLiveData()) throw badRequest({ error: FILES_ONLINE });
     const url = query.get("url") ?? "";
     if (!url.startsWith("/uploads/")) throw badRequest({ error: "Not an uploaded file." });
     const key = url.slice("/uploads/".length);

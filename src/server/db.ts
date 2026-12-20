@@ -14,11 +14,16 @@ interface Client { query(text: string, params?: unknown[]): Promise<Row[]> }
 
 const SCHEMA_VERSION = 8;
 
-const g = globalThis as unknown as { __cwkDb?: Promise<Client>; __cwkReady?: Promise<string> };
+const g = globalThis as unknown as { __cwkDb?: Promise<Client>; __cwkReady?: Promise<string>; __cwkShared?: boolean };
+
+/** True when this is a computer running the site in development on the live database. */
+export const onLiveData = () => g.__cwkShared ?? (!g.__cwkDb && sharedSetup());
+const sharedSetup = () => process.env.NODE_ENV === "development" && !!(process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL);
 
 async function connect(): Promise<Client> {
   const url = process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL;
   if (url) {
+    g.__cwkShared = sharedSetup();
     const { neon } = await import("@neondatabase/serverless");
     const sql = neon(url);
     return { query: (text, params = []) => sql.query(text, params) as Promise<Row[]> };
@@ -84,7 +89,7 @@ export function ready(): Promise<string> {
 async function setup(): Promise<string> {
   let previous = 0;
   try {
-    const rows = await raw(`select version, secret from app_meta limit 1`);
+    const rows = await raw(`select version, secret from app_meta order by secret limit 1`);
     if (rows[0] && Number(rows[0].version) >= SCHEMA_VERSION) return String(rows[0].secret);
     previous = Number(rows[0]?.version ?? 0);
   } catch { /* first run: the table does not exist yet */ }
@@ -106,14 +111,15 @@ async function setup(): Promise<string> {
   const { seed } = await import("./seed");
   await seed(raw, previous);
 
-  const existing = await raw(`select secret from app_meta limit 1`);
+  const existing = await raw(`select secret from app_meta order by secret limit 1`);
   if (existing[0]) {
     await raw(`update app_meta set version = $1`, [SCHEMA_VERSION]);
     return String(existing[0].secret);
   }
   const secret = randomBytes(32).toString("base64url");
   await raw(`insert into app_meta (version, secret) values ($1, $2)`, [SCHEMA_VERSION, secret]);
-  return secret;
+  // two servers can finish the first setup at the same moment, so always agree on the same row
+  return String((await raw(`select secret from app_meta order by secret limit 1`))[0].secret);
 }
 
 /** Inserts a row from a plain object; returns the new id. */

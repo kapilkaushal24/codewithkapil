@@ -82,6 +82,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span className="muted small">Signed in as {ctx.me.email}</span>
             <ThemeToggle />
           </div>
+          {ctx.me.liveData && <div className="alert alert-warn">You are on your computer, but this is your live data. Anything you save, delete or send here happens on the real site.</div>}
           {message && <div className={`alert alert-${message.kind}`} role="status">{message.text}</div>}
           {children}
         </div>

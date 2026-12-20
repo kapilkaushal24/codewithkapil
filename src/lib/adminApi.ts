@@ -43,4 +43,4 @@ export interface EntitySchema {
   canCreate: boolean; canDelete: boolean; hint: string | null; fields: FieldSchema[];
 }
 
-export interface Me { email: string; mustChangePassword: boolean }
+export interface Me { email: string; mustChangePassword: boolean; /** A local copy of the site that edits the live database. */ liveData?: boolean }

@@ -1,5 +1,5 @@
 import "server-only";
-import { one, sql } from "../db";
+import { one, sql, onLiveData } from "../db";
 import { markdownHtml, renderMarkdown } from "../markdown";
 import { fillStats, getCounts, getSettings, navLinks } from "../site";
 import { csv, embedUrl, lines, notFound, pairs, quickCheck, readMinutes } from "../util";
@@ -120,7 +120,7 @@ export const publicRoutes: Route[] = [
     const post = await one<Row>(`${POST_SELECT} where p.slug = $1`, [params.slug]);
     const admin = !!session;
     if (!post || ((!post.isPublished || new Date(post.publishedAt) > new Date()) && !admin)) throw notFound();
-    if (!admin) await sql(`update posts set views = views + 1 where id = $1`, [post.id]);
+    if (!admin && !onLiveData()) await sql(`update posts set views = views + 1 where id = $1`, [post.id]);
 
     const body = renderMarkdown(post.content);
     const related = await sql<Row>(`${POST_SELECT} where ${PUBLISHED} and p.id <> $1
