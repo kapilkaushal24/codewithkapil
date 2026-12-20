@@ -37,6 +37,7 @@ export async function seed(run: Run, previousVersion = 0) {
     if (previousVersion > 0 && previousVersion < 4) await upgradeTo4(run);
     if (previousVersion > 0 && previousVersion < 5) await upgradeTo5(run);
     if (previousVersion > 0 && previousVersion < 6) await upgradeTo6(run);
+    if (previousVersion > 0 && previousVersion < 7) await upgradeTo7(run);
     return;
   }
 
@@ -102,6 +103,18 @@ async function upgradeTo6(run: Run) {
     await run(`update lessons set "isPublished" = false where id <> $1 and "moduleId" in (select id from modules where "courseId" = $2)`, [first.id, course.id]);
   }
   await run(`update courses set description = $1 where id = $2`, [c.description, course.id]);
+}
+
+/** Version 7: lesson 1 gets a short video and a quick check, unless Kapil already added his own. */
+async function upgradeTo7(run: Run) {
+  const x = data.lessonExtras;
+  await run(`update lessons set "videoUrl" = coalesce(nullif("videoUrl", ''), $2), quiz = coalesce(nullif(quiz, ''), $3) where slug = $1`, [x.slug, x.videoUrl, x.quiz]);
+
+  // Lesson 1 now covers the first endpoints and promises project structure next, so the untouched drafts follow that order
+  const inCourse = `"isPublished" = false and "moduleId" in (select m.id from modules m join courses c on c.id = m."courseId" where c.slug = 'aspnet-core-web-api-zero-to-production')`;
+  const moved = await run(`update lessons set title = 'Minimal APIs vs controllers', slug = 'minimal-apis-vs-controllers', summary = 'When to pick each style, with the same endpoint written both ways.', "sortOrder" = 3
+    where slug = 'first-minimal-api' and title = 'Your first Minimal API' and ${inCourse} returning id`);
+  if (moved.length) await run(`update lessons set "sortOrder" = 2 where slug = 'project-structure' and ${inCourse}`);
 }
 
 /** Adds the articles written from LinkedIn posts, skipping any slug that already exists. */

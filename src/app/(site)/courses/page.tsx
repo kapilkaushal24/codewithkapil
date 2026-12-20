@@ -4,6 +4,7 @@ import { api, getSite } from "@/lib/api";
 import type { CourseCard as Course, Faq } from "@/lib/types";
 import { plural } from "@/lib/format";
 import { CourseCard, CtaCompact, FaqList } from "@/components/Bits";
+import { ResumeCard } from "@/components/Progress";
 
 interface CoursesPayload { startHere: { title: string; text: string; link: string | null }[]; active: Course[]; soon: Course[]; lessons: number; allFree: boolean; faqs: Faq[] }
 
@@ -21,6 +22,7 @@ export default async function Courses() {
         <h1>Free <span className="serif">courses</span></h1>
         <p className="lead">{s.coursesIntro}</p>
       </section>
+      <ResumeCard courses={data.active.map((c) => c.slug)} />
       <section className="container section-tight">
         <div className="grid grid-3">{data.active.map((c) => <CourseCard key={c.id} c={c} />)}</div>
       </section>

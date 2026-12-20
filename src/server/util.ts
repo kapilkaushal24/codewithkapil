@@ -17,6 +17,21 @@ export function slugify(text: string) {
 
 export const lines = (s?: string | null) => (s ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
 export const csv = (s?: string | null) => (s ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+/** A lesson's quick check: "Q:" starts a question, "-" an answer, "*" the right answer, ">" the explanation. */
+export function quickCheck(s?: string | null) {
+  const items: { question: string; options: string[]; correct: number; explain: string }[] = [];
+  for (const line of lines(s)) {
+    const item = items[items.length - 1];
+    const text = line.slice(1).trim();
+    if (/^q:/i.test(line)) items.push({ question: line.slice(2).trim(), options: [], correct: -1, explain: "" });
+    else if (!item) continue;
+    else if (line[0] === "*") { item.correct = item.options.length; item.options.push(text); }
+    else if (line[0] === "-") item.options.push(text);
+    else if (line[0] === ">") item.explain = `${item.explain} ${text}`.trim();
+  }
+  return items.filter((q) => q.question && q.options.length > 1 && q.correct >= 0);
+}
+
 export const pairs = (s?: string | null) =>
   lines(s).map((l) => {
     const i = l.indexOf("|");

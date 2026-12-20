@@ -2,7 +2,7 @@ import "server-only";
 import { one, sql } from "../db";
 import { markdownHtml, renderMarkdown } from "../markdown";
 import { fillStats, getCounts, getSettings, navLinks } from "../site";
-import { csv, embedUrl, lines, notFound, pairs, readMinutes } from "../util";
+import { csv, embedUrl, lines, notFound, pairs, quickCheck, readMinutes } from "../util";
 import type { Route } from "../router";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -52,7 +52,7 @@ async function loadCourse(slug: string) {
   if (!c) return null;
   const modules = await sql<Row>(`select * from modules where "courseId" = $1 order by "sortOrder", id`, [c.id]);
   const lessons = modules.length
-    ? await sql<Row>(`select id, "moduleId", title, slug, summary, content, "videoUrl", "durationMinutes", "isPublished", "sortOrder"
+    ? await sql<Row>(`select id, "moduleId", title, slug, summary, content, quiz, "videoUrl", "durationMinutes", "isPublished", "sortOrder"
         from lessons where "moduleId" = any($1::int[]) order by "sortOrder", id`, [modules.map((m) => m.id)])
     : [];
   return { ...c, modules: modules.map((m) => ({ ...m, lessons: lessons.filter((l) => l.moduleId === m.id) })) } as Row & { modules: (Row & { lessons: Row[] })[] };
@@ -62,7 +62,7 @@ export const publicRoutes: Route[] = [
   // ── Site shell: settings (without secrets), menus and live counters ──
   ["GET", "/api/site", {}, async () => {
     const s = await getSettings();
-    const settings = Object.fromEntries(Object.entries(s).filter(([k]) => !k.startsWith("smtp") && k !== "notifyOnContact"));
+    const settings = Object.fromEntries(Object.entries(s).filter(([k]) => !/^(smtp|resend)|password|secret|apikey|token/i.test(k) && k !== "notifyOnContact"));
     return { settings, navLinks: await navLinks(), counts: await getCounts(), stats: await fillStats(s.homeStats) };
   }],
 
@@ -228,7 +228,7 @@ export const publicRoutes: Route[] = [
       outcomes: lines(c.outcomes), prerequisites: lines(c.prerequisites),
       modules: c.modules.map((m) => ({
         id: m.id, title: m.title, description: m.description,
-        lessons: m.lessons.map((l) => ({ id: l.id, title: l.title, slug: l.slug, durationMinutes: l.durationMinutes, isPublished: l.isPublished })),
+        lessons: m.lessons.map((l) => ({ id: l.id, title: l.title, slug: l.slug, summary: l.summary, durationMinutes: l.durationMinutes, isPublished: l.isPublished })),
       })),
       faqs: courseFaqs.map(faqDto), testimonials: testimonials.map(testimonialDto), others: others.map(courseCard),
     };
@@ -242,6 +242,9 @@ export const publicRoutes: Route[] = [
     const idx = all.findIndex((l) => l.slug === params.lesson);
     if (idx < 0) throw notFound();
     const l = all[idx];
+    const planned = c.modules.flatMap((m) => m.lessons);
+    const upcoming = planned.slice(planned.findIndex((x) => x.id === l.id) + 1).find((x) => !x.isPublished);
+    const { html, toc } = renderMarkdown(l.content);
     const link = (x?: Row) => (x ? { title: x.title, slug: x.slug } : null);
     return {
       course: {
@@ -251,9 +254,9 @@ export const publicRoutes: Route[] = [
           lessons: m.lessons.map((x) => ({ id: x.id, title: x.title, slug: x.slug, isPublished: x.isPublished, durationMinutes: x.durationMinutes })),
         })),
       },
-      lesson: { id: l.id, title: l.title, slug: l.slug, summary: l.summary, videoUrl: l.videoUrl, durationMinutes: l.durationMinutes, html: markdownHtml(l.content), embedUrl: embedUrl(l.videoUrl) },
+      lesson: { id: l.id, title: l.title, slug: l.slug, summary: l.summary, videoUrl: l.videoUrl, durationMinutes: l.durationMinutes, html, toc, quiz: quickCheck(l.quiz), embedUrl: embedUrl(l.videoUrl) },
       index: idx, total: all.length, publishedTotal: all.filter((x) => x.isPublished).length,
-      prev: link(all[idx - 1]), next: link(all[idx + 1]), isAdmin: admin,
+      prev: link(all[idx - 1]), next: link(all[idx + 1]), upcoming: upcoming?.title ?? null, isAdmin: admin,
     };
   }],
 

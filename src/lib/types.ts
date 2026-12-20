@@ -67,7 +67,7 @@ export interface PostDetail {
   prev: SlugLink | null; next: SlugLink | null; related: PostCard[];
 }
 
-export interface LessonRef { id: number; title: string; slug: string; durationMinutes: number; isPublished: boolean }
+export interface LessonRef { id: number; title: string; slug: string; durationMinutes: number; isPublished: boolean; summary?: string | null }
 export interface ModuleRef { id: number; title: string; description?: string | null; lessons: LessonRef[] }
 
 export interface CourseDetail {
@@ -77,10 +77,12 @@ export interface CourseDetail {
   outcomes: string[]; prerequisites: string[]; modules: ModuleRef[]; faqs: Faq[]; testimonials: Testimonial[]; others: CourseCard[];
 }
 
+export interface QuickCheckItem { question: string; options: string[]; correct: number; explain: string }
+
 export interface LessonPayload {
   course: { title: string; slug: string; summary: string | null; modules: ModuleRef[] };
-  lesson: { id: number; title: string; slug: string; summary: string | null; videoUrl: string | null; durationMinutes: number; html: string; embedUrl: string | null };
-  index: number; total: number; publishedTotal: number; prev: SlugLink | null; next: SlugLink | null; isAdmin: boolean;
+  lesson: { id: number; title: string; slug: string; summary: string | null; videoUrl: string | null; durationMinutes: number; html: string; toc: TocItem[]; quiz: QuickCheckItem[]; embedUrl: string | null };
+  index: number; total: number; publishedTotal: number; prev: SlugLink | null; next: SlugLink | null; upcoming: string | null; isAdmin: boolean;
 }
 
 export interface IssueSummary { id: number; subject: string; slug: string; preview: string | null; publishedAt: string }

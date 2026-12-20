@@ -78,8 +78,8 @@ export function CourseCard({ c }: { c: Course }) {
         <p className="muted">{c.summary}</p>
         {!soon && (
           <div className="course-foot">
-            <span className="muted small">{c.plannedLessons > c.lessons ? `${c.lessons} of ${c.plannedLessons} lessons published` : `${c.lessons} lessons`}{c.hours > 0 ? ` · ${c.hours}+ hours` : ""}</span>
-            <Link className="btn btn-sm btn-ghost" href={`/courses/${c.slug}`}>Start →</Link>
+            <span className="muted small">{c.plannedLessons > c.lessons ? `${c.lessons} of ${c.plannedLessons} lessons out` : `${c.lessons} lessons`}{c.hours > 0 ? ` · about ${c.hours} hours in full` : ""}</span>
+            <Link className="btn btn-sm btn-ghost" href={`/courses/${c.slug}`}>View course →</Link>
           </div>
         )}
       </div>

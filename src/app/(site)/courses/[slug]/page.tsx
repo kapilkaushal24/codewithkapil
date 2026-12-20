@@ -19,6 +19,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
   const [{ settings: s }, c] = await Promise.all([getSite(), getCourse(slug)]);
   const all = c.modules.flatMap((m) => m.lessons);
   const published = all.filter((l) => l.isPublished);
+  const upcoming = all.find((l) => !l.isPublished);
   const minutes = published.reduce((t, l) => t + l.durationMinutes, 0);
 
   return (
@@ -36,18 +37,19 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
             <h1>{c.title}</h1>
             <p className="lead">{c.summary}</p>
             <div className="hero-cta">
-              <ContinueButton course={c.slug} lessons={published.map((l) => l.slug)} />
+              <ContinueButton course={c.slug} lessons={published.map((l) => ({ slug: l.slug, title: l.title, minutes: l.durationMinutes }))} upcoming={upcoming?.title} />
               {!c.isFree && c.enrollUrl && <a className="btn btn-primary btn-lg" href={c.enrollUrl} target="_blank" rel="noopener">Enrol {c.price}</a>}
               {c.sourceCodeUrl && <a className="btn btn-ghost btn-lg" href={c.sourceCodeUrl} target="_blank" rel="noopener">Source code</a>}
             </div>
-            <CourseProgress course={c.slug} total={published.length} />
+            <CourseProgress course={c.slug} lessons={published.map((l) => l.slug)} />
           </div>
           <div className="card snapshot">
             <div className="eyebrow">Course snapshot</div>
             <dl>
               <div><dt>Modules</dt><dd>{c.modules.length}</dd></div>
-              <div><dt>Lessons published</dt><dd>{published.length}{all.length > published.length ? ` of ${all.length}` : ""}</dd></div>
-              {c.hours > 0 ? <div><dt>Time</dt><dd>{c.hours}+ hours</dd></div> : minutes > 0 ? <div><dt>Time</dt><dd>{minutes} min</dd></div> : null}
+              <div><dt>Lessons out now</dt><dd>{published.length}{all.length > published.length ? ` of ${all.length}` : ""}</dd></div>
+              {minutes > 0 && <div><dt>Time for these</dt><dd>{minutes} min</dd></div>}
+              {c.hours > 0 && <div><dt>Full course</dt><dd>about {c.hours} hours</dd></div>}
               <div><dt>Level</dt><dd>{c.level}</dd></div>
               <div><dt>Cost</dt><dd>{c.isFree ? "Free" : c.price}</dd></div>
             </dl>
@@ -58,29 +60,26 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
       <div className="container course-body">
         <div>
           {c.descriptionHtml && <div className="prose" dangerouslySetInnerHTML={{ __html: c.descriptionHtml }} />}
-          {c.outcomes.length > 0 && <><h2>What you&apos;ll learn</h2><ul className="checks">{c.outcomes.map((o) => <li key={o}>{o}</li>)}</ul></>}
-          {c.prerequisites.length > 0 && <><h2>Before you start</h2><ul className="bullets">{c.prerequisites.map((o) => <li key={o}>{o}</li>)}</ul></>}
-
           {c.modules.length > 0 && (
             <>
-              <h2>Curriculum</h2>
+              <h2>Lessons</h2>
               <div className="curriculum">
                 {c.modules.map((m, i) => (
-                  <details key={m.id} className="module" open={i === 0}>
+                  <details key={m.id} className="module" open={i === 0 || m.lessons.some((l) => l.isPublished)}>
                     <summary>
                       <span className="num">{String(i + 1).padStart(2, "0")}</span>
                       <span><strong>{m.title}</strong>{m.description && <><br /><span className="muted small">{m.description}</span></>}</span>
-                      <span className="muted small">{m.lessons.filter((l) => l.isPublished).length}/{m.lessons.length} available</span>
+                      <span className="muted small">{m.lessons.some((l) => l.isPublished) ? `${m.lessons.filter((l) => l.isPublished).length} of ${m.lessons.length} out` : "Planned"}</span>
                     </summary>
                     <ol>
                       {m.lessons.map((l) => (
                         <li key={l.id}>
                           {l.isPublished ? (
                             <>
-                              <LessonLink course={c.slug} lesson={l.slug} title={l.title} />
+                              <span className="lesson-row"><LessonLink course={c.slug} lesson={l.slug} title={l.title} />{l.summary && <span className="muted small">{l.summary}</span>}</span>
                               {l.durationMinutes > 0 && <span className="muted small">{l.durationMinutes} min</span>}
                             </>
-                          ) : <><span className="muted">{l.title}</span><span className="chip chip-soft">Soon</span></>}
+                          ) : <><span className="muted">{l.title}</span>{l.id === upcoming?.id ? <span className="chip chip-green">Next up</span> : <span className="muted small">Planned</span>}</>}
                         </li>
                       ))}
                     </ol>
@@ -90,13 +89,16 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
             </>
           )}
 
+          {c.outcomes.length > 0 && <><h2>What you&apos;ll learn</h2><ul className="checks">{c.outcomes.map((o) => <li key={o}>{o}</li>)}</ul></>}
+          {c.prerequisites.length > 0 && <><h2>Before you start</h2><ul className="bullets">{c.prerequisites.map((o) => <li key={o}>{o}</li>)}</ul></>}
+
           {c.testimonials.length > 0 && <><h2>What learners say</h2><div className="grid grid-2">{c.testimonials.map((t) => <Quote key={t.id} t={t} />)}</div></>}
           {c.faqs.length > 0 && <><h2>FAQ</h2><FaqList items={c.faqs} /></>}
         </div>
         <aside>
           <AuthorBox s={s} />
           {s.navNewsletter && (
-            <div className="card side-sub">
+            <div className="card side-sub" id="new-lessons">
               <strong>Get new lessons by email</strong>
               <p className="muted small">Be the first to know when a lesson goes live.</p>
               <SubscribeForm source={`course-${c.slug}`} />
