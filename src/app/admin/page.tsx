@@ -11,7 +11,7 @@ interface Dashboard {
   recentSubscribers: { id: number; email: string; confirmed: boolean; createdAt: string }[];
   topPosts: { id: number; title: string; views: number }[];
   growth: { day: string; count: number }[];
-  smtpMissing: boolean; emailProvider: "resend" | "smtp" | null; mustChangePassword: boolean;
+  smtpMissing: boolean; emailService: string; mustChangePassword: boolean;
 }
 
 export default function DashboardPage() {
@@ -41,7 +41,7 @@ export default function DashboardPage() {
       {d.mustChangePassword && <div className="alert alert-warn">The admin account still uses its starting password. <Link href="/admin/account">Change it now →</Link></div>}
       {d.smtpMissing
         ? <div className="alert alert-warn">Email isn&apos;t set up yet, so no emails go out: new subscribers are confirmed straight away and newsletters can&apos;t be sent. The quickest fix is a free Resend API key (resend.com). <Link href="/admin/content/settings/1#g-email-smtp">Set up email →</Link></div>
-        : <div className="alert alert-info row-gap">Email is sent through {d.emailProvider === "resend" ? "Resend" : "SMTP"}. <button className="btn btn-ghost btn-sm" onClick={sendTest} disabled={testing}>{testing ? "Sending…" : "Send me a test email"}</button></div>}
+        : <div className="alert alert-info row-gap">Email is sent through <strong>{d.emailService}</strong>. <button className="btn btn-ghost btn-sm" onClick={sendTest} disabled={testing}>{testing ? "Sending…" : "Send me a test email"}</button></div>}
       {test && <div className={`alert ${test.ok ? "alert-info" : "alert-warn"}`} role="status">{test.message}</div>}
 
       <div className="kpis">

@@ -57,7 +57,7 @@ export default function EditPage() {
   async function save(after?: "list" | "new") {
     setSaving(true); setErrors({});
     try {
-      const body = Object.fromEntries(et!.fields.filter((f) => !f.readOnly).map((f) => [f.name, values[f.name] ?? ""]));
+      const body = Object.fromEntries(et!.fields.filter((f) => !f.readOnly).map((f) => [f.name, f.kind === "Password" && values[f.name] === null ? null : values[f.name] ?? ""]));
       const res = await adminFetch<{ id: number; message: string }>(
         isNew ? `/api/admin/content/${et!.key}` : `/api/admin/content/${et!.key}/${id}`,
         { method: isNew ? "POST" : "PUT", json: body });
@@ -184,7 +184,17 @@ function Field({ f, value, error, onChange, options, hasSecret }: {
       </div>
     );
   } else if (f.kind === "Password") {
-    input = <input id={id} type="password" autoComplete="new-password" value={str} placeholder={hasSecret ? "•••••• (leave empty to keep)" : ""} onChange={(e) => onChange(e.target.value)} />;
+    // null = remove the saved value when the form is saved
+    const removing = value === null;
+    input = (
+      <>
+        <div className="secret-field">
+          <input id={id} type="password" autoComplete="new-password" value={str} placeholder={removing ? "Removed when you save" : hasSecret ? "•••••• (leave empty to keep)" : ""} onChange={(e) => onChange(e.target.value)} />
+          {hasSecret && f.isNullable && <button type="button" className="btn btn-ghost btn-sm" aria-label={`${removing ? "Keep" : "Remove"} saved ${f.label}`} onClick={() => onChange(removing ? "" : null)}>{removing ? "Keep it" : "Remove saved"}</button>}
+        </div>
+        {removing && <span className="help" role="status">Press Save to remove the saved value.</span>}
+      </>
+    );
   } else if (f.kind === "Lookup") {
     input = (
       <>

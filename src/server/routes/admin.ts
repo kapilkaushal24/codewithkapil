@@ -2,12 +2,13 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { insert, isForeignKeyViolation, isUniqueViolation, one, onLiveData, sql, update } from "../db";
 import { createSession, hashPassword, SESSION_COOKIE, SESSION_DAYS, sessionSecret, verifyPassword } from "../auth";
-import { emailProvider, mailer, sendEmail, wrapEmail } from "../email";
+import { emailProvider, emailServiceName, mailer, sendEmail } from "../email";
+import { issueEmail, testEmail } from "../email-template";
 import { markdownHtml } from "../markdown";
 import { ENTITIES, findEntity, rowLabel, type EntityDef, type FieldDef } from "../registry";
 import { getSettings, invalidateCache } from "../site";
 import { deleteUpload, isImage, MAX_UPLOAD_BYTES, saveUpload } from "../storage";
-import { badRequest, baseUrl, escapeHtml, HttpError, iso, isEmail, notFound, slugify } from "../util";
+import { badRequest, baseUrl, HttpError, iso, isEmail, notFound, slugify } from "../util";
 import { visitReport } from "../visits";
 import type { Route } from "../router";
 
@@ -79,7 +80,7 @@ function values(e: EntityDef, row: Row) {
   return d;
 }
 
-/** Turns the admin form's JSON into column values. Fields that are not sent keep their value; an empty password keeps the stored one. */
+/** Turns the admin form's JSON into column values. Fields that are not sent keep their value; an empty password keeps the stored one, null removes it. */
 function bind(e: EntityDef, input: Row, creating = false) {
   const out: Row = {};
   const errors: Record<string, string> = {};
@@ -92,7 +93,7 @@ function bind(e: EntityDef, input: Row, creating = false) {
     const rawValue = input[fd.name];
     if (fd.type === "bool") { out[fd.name] = rawValue === true || rawValue === "true"; continue; }
     const raw = rawValue == null ? "" : String(rawValue).trim();
-    if (fd.kind === "Password" && !raw) continue;
+    if (fd.kind === "Password" && !raw) { if (rawValue === null && fd.nullable) out[fd.name] = null; continue; }
     if (!raw) {
       if (fd.required) errors[fd.name] = `${fd.label} is required.`;
       else out[fd.name] = fd.nullable || fd.default === null ? null : fd.type === "int" ? 0 : "";
@@ -265,7 +266,7 @@ export const adminRoutes: Route[] = [
       const day = d.toISOString().slice(0, 10);
       return { day: d.toISOString(), count: Number(joins.find((j) => j.day === day)?.n ?? 0) };
     });
-    return { ...counts, mustChangePassword: !!counts.mustChangePassword, messages, recentSubscribers, topPosts, growth, smtpMissing: !emailProvider(s), emailProvider: emailProvider(s) };
+    return { ...counts, mustChangePassword: !!counts.mustChangePassword, messages, recentSubscribers, topPosts, growth, smtpMissing: !emailProvider(s), emailService: emailServiceName(s) };
   }],
 
   // ── Visitors ──
@@ -352,11 +353,11 @@ export const adminRoutes: Route[] = [
   }],
 
   // ── Send a test email to the signed-in admin ──
-  ["POST", "/api/admin/email/test", { auth: true }, async ({ session }) => {
+  ["POST", "/api/admin/email/test", { auth: true }, async ({ req, session }) => {
     const s = await getSettings();
     if (!emailProvider(s)) return { ok: false, message: "Email isn't set up yet. Add a Resend API key or SMTP details in Settings → Email first." };
-    const r = await sendEmail(s, session!.email, `Test email from ${s.siteName}`, wrapEmail(s, `<p>It works 🎉 This test came through ${emailProvider(s) === "resend" ? "Resend" : "SMTP"}.</p>`));
-    return r.ok ? { ok: true, message: `Test email sent to ${session!.email}. Check your inbox (and spam).` } : { ok: false, message: `The email was not sent: ${r.error}` };
+    const r = await sendEmail(s, session!.email, testEmail(s, baseUrl(s.siteUrl, req), emailServiceName(s)));
+    return r.ok ? { ok: true, message: `Test email sent through ${emailServiceName(s)} to ${session!.email}. Check your inbox (and spam).` } : { ok: false, message: `${emailServiceName(s)} did not send the email: ${r.error}` };
   }],
 
   // ── Email a newsletter issue (test = only to the signed-in admin) ──
@@ -377,9 +378,8 @@ export const adminRoutes: Route[] = [
     } else {
       try {
         for (const sub of audience) {
-          const footer = `You get this because you subscribed to ${escapeHtml(s.newsletterName)}. `
-            + `<a href="${root}/newsletter/unsubscribe?token=${sub.token}">Unsubscribe</a> · <a href="${root}/newsletter/${issue.slug}">View in browser</a>`;
-          if (await m.send(sub.email, issue.subject, wrapEmail(s, html, footer))) sent++;
+          const email = issueEmail(s, root, { subject: issue.subject, slug: issue.slug, preview: issue.preview }, html, sub.token);
+          if (await m.send(sub.email, email, { unsubscribe: `${root}/newsletter/unsubscribe?token=${sub.token}` })) sent++;
         }
       } finally { m.close(); }
     }

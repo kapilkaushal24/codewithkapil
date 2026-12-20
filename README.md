@@ -66,7 +66,7 @@ Free-plan limits to know about:
 
 ## Email
 
-Add SMTP details under **Admin → Site settings → Email (SMTP)**, for example Brevo's free plan or a Gmail app password. Until then, confirmation links and newsletters are written to the function log (Netlify → Logs → Functions).
+Add SMTP details under **Admin → Site settings → Email (SMTP)**, for example Brevo's free plan or a Gmail app password. A saved Resend key wins over SMTP; use **Remove saved** next to it to switch. All emails share one layout in `src/server/email-template.ts`, with pictures in `public/images/email`. Until email is set up, confirmation links and newsletters are written to the function log (Netlify → Logs → Functions).
 
 ## Project layout
 

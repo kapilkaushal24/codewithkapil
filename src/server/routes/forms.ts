@@ -1,9 +1,10 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { insert, one, onLiveData, sql } from "../db";
-import { emailProvider, sendEmail, wrapEmail } from "../email";
+import { emailProvider, sendEmail } from "../email";
+import { confirmEmail, contactEmail } from "../email-template";
 import { getSettings, invalidateCache } from "../site";
-import { badRequest, baseUrl, escapeHtml, isEmail } from "../util";
+import { badRequest, baseUrl, isEmail } from "../util";
 import { recordVisit } from "../visits";
 import type { Route } from "../router";
 
@@ -48,13 +49,9 @@ export const formRoutes: Route[] = [
 
     const t = token();
     await sql(`update subscribers set token = $1, unsubscribed = false where id = $2`, [t, sub.id]);
-    const link = `${baseUrl(s.siteUrl, req)}/newsletter/confirm?token=${t}${freebie ? `&free=${encodeURIComponent(freebie.slug)}` : ""}`;
-    const html = `
-      <p>Hi there 👋</p>
-      <p>Please confirm you want to receive <strong>${escapeHtml(s.newsletterName)}</strong>.${freebie ? ` Your free download, <strong>${escapeHtml(freebie.title)}</strong>, is on the page that opens.` : ""}</p>
-      <p><a href="${link}" style="display:inline-block;background:${s.accentColor};color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">${freebie ? "Confirm and get my download" : "Confirm my subscription"}</a></p>
-      <p style="font-size:13px;color:#7a8191">If you didn't sign up, ignore this email and nothing will happen.</p>`;
-    const sent = await sendEmail(s, email, `Confirm your subscription to ${s.newsletterName}`, wrapEmail(s, html));
+    const root = baseUrl(s.siteUrl, req);
+    const link = `${root}/newsletter/confirm?token=${t}${freebie ? `&free=${encodeURIComponent(freebie.slug)}` : ""}`;
+    const sent = await sendEmail(s, email, confirmEmail(s, root, link, freebie?.title));
     if (!sent.ok) {
       // the email service is set up but refused this one: don't leave the reader waiting for nothing
       await sql(`update subscribers set confirmed = true, "confirmedAt" = coalesce("confirmedAt", now()) where id = $1`, [sub.id]);
@@ -85,7 +82,7 @@ export const formRoutes: Route[] = [
     return { ok: true };
   }],
 
-  ["POST", "/api/contact", { limit: true }, async ({ json }) => {
+  ["POST", "/api/contact", { limit: true }, async ({ req, json }) => {
     const body = await json();
     if (clean(body.website)) return { ok: true }; // bot honeypot
     const name = clean(body.name), email = clean(body.email), subject = clean(body.subject), message = clean(body.message, 20_000);
@@ -100,8 +97,7 @@ export const formRoutes: Route[] = [
     const intent = clean(body.intent, 60);
     await insert("messages", { intent, name, email, subject, message });
     if (s.notifyOnContact && s.contactEmail) {
-      await sendEmail(s, s.contactEmail, `[${s.siteName}] ${intent}: ${subject}`, wrapEmail(s,
-        `<p><strong>${escapeHtml(name)}</strong> &lt;${escapeHtml(email)}&gt; wrote:</p><p style="white-space:pre-wrap">${escapeHtml(message)}</p>`));
+      await sendEmail(s, s.contactEmail, contactEmail(s, baseUrl(s.siteUrl, req), { intent, name, email, subject, message }), { replyTo: email });
     }
     return { ok: true };
   }],

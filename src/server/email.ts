@@ -1,7 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import type { Settings } from "./site";
-import { escapeHtml } from "./util";
+import type { Email } from "./email-template";
 
 /*
  * Email goes out through the first service that is set up:
@@ -21,8 +21,16 @@ function config(s: Settings) {
   const pass = env("SMTP_PASSWORD") ?? s.smtpPassword ?? "";
   // Resend lets you test from its shared address before your domain is verified
   if (resendKey) return { kind: "resend" as const, resendKey, from: from ?? "onboarding@resend.dev" };
-  if (host) return { kind: "smtp" as const, host, port, user, pass, secure: s.smtpSsl || port === 465, from: from ?? user };
+  if (host) return { kind: "smtp" as const, host, port, user, pass, // 587, 25 and 2525 start unencrypted and upgrade with STARTTLS; forcing TLS there fails
+    secure: port === 465 || (s.smtpSsl && ![587, 25, 2525].includes(port)), from: from ?? user };
   return null;
+}
+
+/** Name of the service in use, for messages in the admin panel. */
+export function emailServiceName(s: Settings) {
+  const c = config(s);
+  if (!c) return "nothing";
+  return c.kind === "resend" ? "Resend" : /(^|\.)gmail\.com$/i.test(c.host) ? "Gmail" : `SMTP (${c.host})`;
 }
 
 /** Which email service is in use, or null when email isn't set up. */
@@ -31,7 +39,11 @@ export function emailProvider(s: Settings): "resend" | "smtp" | null {
   return c && c.from ? c.kind : null;
 }
 
-export interface Mailer { send(to: string, subject: string, html: string): Promise<boolean>; lastError: string | null; close(): void }
+/** replyTo: where a reply goes. unsubscribe: page that shows as "Unsubscribe" next to the sender in Gmail and others. */
+export interface SendOptions { replyTo?: string; unsubscribe?: string }
+export interface Mailer { send(to: string, email: Email, options?: SendOptions): Promise<boolean>; lastError: string | null; close(): void }
+
+const listHeaders = (o: SendOptions) => (o.unsubscribe ? { "List-Unsubscribe": `<${o.unsubscribe}>` } : undefined);
 
 export function mailer(s: Settings): Mailer | null {
   const c = config(s);
@@ -41,12 +53,12 @@ export function mailer(s: Settings): Mailer | null {
   if (c.kind === "resend") {
     const m: Mailer = {
       lastError: null,
-      async send(to, subject, html) {
+      async send(to, email, o = {}) {
         try {
           const res = await fetch("https://api.resend.com/emails", {
             method: "POST",
             headers: { Authorization: `Bearer ${c.resendKey}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ from: `${from.name} <${from.address}>`, to: [to], subject, html }),
+            body: JSON.stringify({ from: `${from.name} <${from.address}>`, to: [to], ...email, reply_to: o.replyTo, headers: listHeaders(o) }),
           });
           if (res.ok) return true;
           m.lastError = `Resend said ${res.status}: ${(await res.text()).slice(0, 300)}`;
@@ -65,8 +77,8 @@ export function mailer(s: Settings): Mailer | null {
   });
   const m: Mailer = {
     lastError: null,
-    async send(to, subject, html) {
-      try { await transport.sendMail({ from, to, subject, html }); return true; }
+    async send(to, email, o = {}) {
+      try { await transport.sendMail({ from, to, ...email, replyTo: o.replyTo, headers: listHeaders(o) }); return true; }
       catch (err) { m.lastError = (err as Error).message; console.error(`[email] Could not send to ${to}:`, err); return false; }
     },
     close: () => transport.close(),
@@ -75,20 +87,12 @@ export function mailer(s: Settings): Mailer | null {
 }
 
 /** Sends one email, or logs it when email is not set up yet. Returns the error text on failure. */
-export async function sendEmail(s: Settings, to: string, subject: string, html: string): Promise<{ ok: boolean; error?: string }> {
+export async function sendEmail(s: Settings, to: string, email: Email, options?: SendOptions): Promise<{ ok: boolean; error?: string }> {
   const m = mailer(s);
   if (!m) {
-    console.warn(`[email] Email is not set up. Email to ${to} with subject '${subject}' was not sent. Body:\n${html}`);
+    console.warn(`[email] Email is not set up. Email to ${to} with subject '${email.subject}' was not sent. Body:\n${email.text}`);
     return { ok: false, error: "Email isn't set up yet." };
   }
-  try { const ok = await m.send(to, subject, html); return ok ? { ok } : { ok, error: m.lastError ?? "Unknown error" }; }
+  try { const ok = await m.send(to, email, options); return ok ? { ok } : { ok, error: m.lastError ?? "Unknown error" }; }
   finally { m.close(); }
 }
-
-export const wrapEmail = (s: Settings, bodyHtml: string, footerHtml = "") => `
-<div style="font-family:Segoe UI,Arial,sans-serif;max-width:620px;margin:auto;padding:24px;color:#1b1f29;line-height:1.6">
-  <div style="font-weight:700;font-size:18px;margin-bottom:16px;color:${s.accentColor}">${escapeHtml(s.siteName)}</div>
-  ${bodyHtml}
-  <hr style="border:none;border-top:1px solid #e3e6ee;margin:28px 0 12px">
-  <div style="font-size:12px;color:#7a8191">${footerHtml}</div>
-</div>`;
