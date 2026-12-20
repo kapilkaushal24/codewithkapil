@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { absolute, crumbsLd, pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { api, getSite } from "@/lib/api";
 import type { CourseCard as Course, Faq } from "@/lib/types";
@@ -10,13 +12,16 @@ interface CoursesPayload { startHere: { title: string; text: string; link: strin
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings: s } = await getSite();
-  return { title: "Courses", description: s.coursesIntro };
+  return pageMeta({ path: "/courses", title: "Free .NET and cloud courses", description: s.coursesIntro });
 }
 
 export default async function Courses() {
   const [{ settings: s }, data] = await Promise.all([getSite(), api<CoursesPayload>("/api/courses")]);
   return (
     <>
+      <JsonLd items={[crumbsLd(s, [["Courses", "/courses"]]), {
+        "@type": "ItemList", itemListElement: data.active.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: absolute(s, `/courses/${c.slug}`) })),
+      }]} />
       <section className="page-head container">
         <div className="eyebrow">{plural(data.active.length, "course")} · {data.lessons} lessons{data.allFree ? " · all free" : ""}</div>
         <h1>Free <span className="serif">courses</span></h1>
@@ -24,6 +29,7 @@ export default async function Courses() {
       </section>
       <ResumeCard courses={data.active.map((c) => c.slug)} />
       <section className="container section-tight">
+        <h2 className="sr-only">All courses</h2>
         <div className="grid grid-3">{data.active.map((c) => <CourseCard key={c.id} c={c} />)}</div>
       </section>
       {data.startHere.length > 0 && (

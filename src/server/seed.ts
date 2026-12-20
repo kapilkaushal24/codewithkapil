@@ -31,13 +31,16 @@ export async function seed(run: Run, previousVersion = 0) {
   }
 
   const settings = await run(`select count(*)::int as n from settings`);
-  if (Number(settings[0].n) > 0) {
+  // Settings without a saved version means the very first setup was cut off (serverless functions have a time limit).
+  // In that case carry on below: rows that are already there are skipped.
+  if (Number(settings[0].n) > 0 && previousVersion > 0) {
     if (previousVersion > 0 && previousVersion < 2) await upgradeTo2(run);
     if (previousVersion > 0 && previousVersion < 3) await upgradeTo3(run);
     if (previousVersion > 0 && previousVersion < 4) await upgradeTo4(run);
     if (previousVersion > 0 && previousVersion < 5) await upgradeTo5(run);
     if (previousVersion > 0 && previousVersion < 6) await upgradeTo6(run);
     if (previousVersion > 0 && previousVersion < 7) await upgradeTo7(run);
+    if (previousVersion < 8) await upgradeTo8(run);
     return;
   }
 
@@ -117,6 +120,21 @@ async function upgradeTo7(run: Run) {
   if (moved.length) await run(`update lessons set "sortOrder" = 2 where slug = 'project-structure' and ${inCourse}`);
 }
 
+/** Version 8: repairs a first setup that stopped before its last steps, and shorter search titles for long headlines. */
+async function upgradeTo8(run: Run) {
+  // Downloads and LinkedIn articles are added last. If every one of them is missing, the setup never got that far.
+  const slugs = (data.linkedinPosts as { slug: string }[]).map((p) => p.slug);
+  const free = await run(`select count(*)::int as n from freebies`);
+  const posts = await run(`select count(*)::int as n from posts where slug in (${slugs.map((_, i) => `$${i + 1}`).join(", ")})`, slugs);
+  if (Number(free[0].n) === 0 && Number(posts[0].n) === 0) {
+    await insertRows(run, "freebies", "freebies");
+    await insertLinkedInPosts(run);
+  }
+  for (const p of [...data.posts, ...data.linkedinPosts] as { slug: string; title: string; seoTitle?: string | null }[]) {
+    if (p.seoTitle) await run(`update posts set "seoTitle" = $1 where slug = $2 and title = $3 and coalesce("seoTitle", '') = ''`, [p.seoTitle, p.slug, p.title]);
+  }
+}
+
 /** Adds the articles written from LinkedIn posts, skipping any slug that already exists. */
 async function insertLinkedInPosts(run: Run) {
   const catId = new Map((await run(`select id, slug from categories`)).map((r) => [String(r.slug), Number(r.id)]));
@@ -132,7 +150,7 @@ async function insertRows(run: Run, dataKey: keyof typeof data, entityKey: strin
   {
     const e = ENTITIES.find((x) => x.key === entityKey)!;
     const rows = override ?? (data[dataKey] as Record<string, unknown>[]);
-    for (const row of rows) {
+    await Promise.all(rows.map(async (row) => {
       const values: Record<string, unknown> = row.id === undefined ? {} : { id: row.id };
       for (const fd of e.fields) {
         if (!(fd.name in row)) continue;
@@ -145,10 +163,10 @@ async function insertRows(run: Run, dataKey: keyof typeof data, entityKey: strin
       if (entityKey === "settings") { values.smtpSsl = false; values.siteUrl = ""; }
       const keys = Object.keys(values);
       await run(
-        `insert into ${e.table} (${keys.map((k) => `"${k}"`).join(", ")}) values (${keys.map((_, i) => `$${i + 1}`).join(", ")}) on conflict (id) do nothing`,
+        `insert into ${e.table} (${keys.map((k) => `"${k}"`).join(", ")}) values (${keys.map((_, i) => `$${i + 1}`).join(", ")}) on conflict do nothing`,
         keys.map((k) => values[k]),
       );
-    }
+    }));
     // keep the id counter ahead of the ids we inserted
     await run(`select setval(pg_get_serial_sequence('${e.table}', 'id'), (select coalesce(max(id), 0) + 1 from ${e.table}), false)`);
   }

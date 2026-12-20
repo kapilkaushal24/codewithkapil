@@ -248,7 +248,7 @@ export const publicRoutes: Route[] = [
     const link = (x?: Row) => (x ? { title: x.title, slug: x.slug } : null);
     return {
       course: {
-        title: c.title, slug: c.slug, summary: c.summary,
+        title: c.title, slug: c.slug, summary: c.summary, coverImage: c.coverImage,
         modules: c.modules.map((m) => ({
           id: m.id, title: m.title,
           lessons: m.lessons.map((x) => ({ id: x.id, title: x.title, slug: x.slug, isPublished: x.isPublished, durationMinutes: x.durationMinutes })),

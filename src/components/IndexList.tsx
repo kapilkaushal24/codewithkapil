@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
+import { img as resized } from "@/lib/img";
 
 export interface IndexRow {
   href: string;
@@ -34,7 +35,7 @@ export function IndexList({ rows, start = 1 }: { rows: IndexRow[]; start?: numbe
   const show = (src?: string | null) => {
     const el = preview.current;
     if (!el || !img.current) return;
-    if (src) { img.current.src = src; el.classList.add("on"); } else el.classList.remove("on");
+    if (src) { img.current.src = resized(src, 700); el.classList.add("on"); } else el.classList.remove("on");
   };
 
   return (

@@ -95,3 +95,24 @@
   .kpis, .admin-grid, .admin-form .group { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) { .kpis, .admin-grid, .admin-form .group { grid-template-columns: 1fr; } }
+
+/* Visitors */
+.kpis-2 { grid-template-columns: 1fr 1fr; }
+.visit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.visit-chart { display: flex; height: 180px; margin-top: .75rem; border-bottom: 1px solid var(--border-strong); }
+.visit-chart > span { flex: 1; min-width: 0; display: flex; align-items: flex-end; padding: 0 1px; }
+.visit-chart i { display: block; width: 100%; max-width: 24px; margin: 0 auto; background: var(--accent); border-radius: 4px 4px 0 0; }
+.visit-chart > .on { background: var(--surface-2); }
+.visit-axis { display: flex; justify-content: space-between; margin-top: .4rem; }
+.visit-table { margin-top: .75rem; font-size: .9rem; }
+.visit-table summary { cursor: pointer; color: var(--muted); }
+.visit-grid { margin: 1rem 0; align-items: start; }
+.visit-side { display: grid; gap: 1rem; }
+.visit-grid .admin-table td:first-child { overflow-wrap: anywhere; }
+.rank { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; font-size: .9rem; }
+.rank li { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; }
+.rank span { overflow-wrap: anywhere; }
+.rank i { grid-column: 1 / -1; height: 6px; min-width: 4px; border-radius: 0 4px 4px 0; background: var(--accent); }
+.visit-google { margin-bottom: 1rem; }
+.visit-google li { margin-bottom: .5rem; }
+.visit-google code { overflow-wrap: anywhere; }

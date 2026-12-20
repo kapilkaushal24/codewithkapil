@@ -422,6 +422,9 @@ export const ENTITIES: EntityDef[] = [
         img("ogImage", "Default social share image"),
         str("footerText", "Footer text"),
         bool("cookieBanner", "Show cookie notice", true),
+        opt("googleVerification", "Google Search Console code", { help: "From search.google.com/search-console → Add property → HTML tag. Paste the whole tag or just the code, save, then press Verify there." }),
+        opt("bingVerification", "Bing Webmaster code", { help: "Optional, from bing.com/webmasters → HTML Meta Tag." }),
+        opt("gaId", "Google Analytics ID", { help: "Optional, looks like G-XXXXXXXXXX. Visitors are asked first, and it only loads for those who accept. Your own visitor numbers are already under Visitors, without it." }),
         area("headHtml", "Extra <head> HTML", { nullable: true, default: null, help: "Raw HTML added to <head>, e.g. an analytics snippet. Only admins can edit this." }),
       ]),
       ...grouped("Email (SMTP)", [
@@ -443,6 +446,11 @@ export const SYSTEM_TABLES = [
   `create table if not exists admin_users (id serial primary key, email text not null unique, "passwordHash" text not null, "mustChangePassword" boolean not null default false)`,
   `create table if not exists media (key text primary key, name text not null, size integer not null, "contentType" text not null, "createdAt" timestamptz not null default now())`,
   `create table if not exists rate_limits (key text primary key, "windowStart" timestamptz not null, count integer not null)`,
+  // Visitor numbers: no cookies and no IP addresses. "visitor" is a one-way code that changes every day.
+  `create table if not exists page_views (id bigserial primary key, at timestamptz not null default now(), day date not null, path text not null, visitor text not null, source text not null default '', device text not null default '')`,
+  `create index if not exists page_views_day on page_views(day)`,
+  `create index if not exists page_views_visitor on page_views(visitor)`,
+  `create table if not exists visit_salts (day date primary key, salt text not null)`,
 ];
 
 export const findEntity = (key: string) => ENTITIES.find((e) => e.key === key.toLowerCase());

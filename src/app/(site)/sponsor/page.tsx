@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { api, getSite } from "@/lib/api";
 import type { Faq, Stat } from "@/lib/types";
@@ -9,7 +10,10 @@ interface SponsorPayload {
   packages: { id: number; name: string; price: string; description: string | null; features: string[]; highlight: boolean }[];
 }
 
-export const metadata: Metadata = { title: "Sponsor" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings: s } = await getSite();
+  return pageMeta({ path: "/sponsor", title: "Reach .NET developers as a sponsor", description: `Put your developer tool in front of .NET, AI and cloud engineers: sponsor the ${s.newsletterName.replace(/^the /i, "")} newsletter or an article on ${s.siteName}.` });
+}
 
 export default async function Sponsor() {
   const [{ settings: s }, d] = await Promise.all([getSite(), api<SponsorPayload>("/api/sponsor")]);

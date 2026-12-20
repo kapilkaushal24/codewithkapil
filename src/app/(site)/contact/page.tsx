@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { getSite } from "@/lib/api";
 import { csv } from "@/lib/format";
 import { BookCall, Social } from "@/components/Bits";
 import { ContactForm } from "./ContactForm";
 
-export const metadata: Metadata = { title: "Contact" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings: s } = await getSite();
+  return pageMeta({ path: "/contact", title: `Contact ${s.authorName}`, description: `Get in touch with ${s.authorName} about sponsorships, collaborations, consulting, speaking, or a question on .NET, AI and cloud.` });
+}
 
 export default async function Contact({ searchParams }: PageProps<"/contact">) {
   const { intent, subject } = (await searchParams) as { intent?: string; subject?: string };

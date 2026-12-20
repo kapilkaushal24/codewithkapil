@@ -12,7 +12,7 @@ import { ENTITIES, SYSTEM_TABLES, type EntityDef, type FieldDef } from "./regist
 type Row = Record<string, unknown>;
 interface Client { query(text: string, params?: unknown[]): Promise<Row[]> }
 
-const SCHEMA_VERSION = 7;
+const SCHEMA_VERSION = 8;
 
 const g = globalThis as unknown as { __cwkDb?: Promise<Client>; __cwkReady?: Promise<string> };
 

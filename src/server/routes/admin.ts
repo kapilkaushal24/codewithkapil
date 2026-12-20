@@ -8,6 +8,7 @@ import { ENTITIES, findEntity, rowLabel, type EntityDef, type FieldDef } from ".
 import { getSettings, invalidateCache } from "../site";
 import { deleteUpload, isImage, MAX_UPLOAD_BYTES, saveUpload } from "../storage";
 import { badRequest, baseUrl, escapeHtml, HttpError, iso, isEmail, notFound, slugify } from "../util";
+import { visitReport } from "../visits";
 import type { Route } from "../router";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -262,6 +263,13 @@ export const adminRoutes: Route[] = [
       return { day: d.toISOString(), count: Number(joins.find((j) => j.day === day)?.n ?? 0) };
     });
     return { ...counts, mustChangePassword: !!counts.mustChangePassword, messages, recentSubscribers, topPosts, growth, smtpMissing: !emailProvider(s), emailProvider: emailProvider(s) };
+  }],
+
+  // ── Visitors ──
+  ["GET", "/api/admin/visits", { auth: true }, async ({ query }) => {
+    const days = Number(query.get("days"));
+    const s = await getSettings();
+    return { ...(await visitReport([7, 30, 90].includes(days) ? days : 30)), siteUrl: baseUrl(s.siteUrl), verified: !!s.googleVerification, gaOn: !!s.gaId };
   }],
 
   // ── Schema: tells the admin app how to list and edit every content type ──

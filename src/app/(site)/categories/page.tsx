@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { plural } from "@/lib/format";
@@ -8,7 +9,10 @@ interface Payload {
   tags: { name: string; count: number }[];
 }
 
-export const metadata: Metadata = { title: "Categories" };
+export const generateMetadata = (): Promise<Metadata> => pageMeta({
+  path: "/categories", title: "Browse .NET, AI and cloud topics",
+  description: "Every article and course grouped by topic: .NET and C#, AI, Azure and DevOps, architecture, and growing your career as an engineer.",
+});
 
 export default async function Categories() {
   const d = await api<Payload>("/api/categories");
@@ -19,6 +23,7 @@ export default async function Categories() {
         <p className="lead">Every article, grouped by what it covers.</p>
       </section>
       <section className="container section-tight">
+        <h2 className="sr-only">Topics</h2>
         <div className="grid grid-3">
           {d.categories.map((c) => (
             <Link key={c.id} className="card cat-card" href={`/topics/${c.slug}`} style={{ "--chip": c.color } as React.CSSProperties}>

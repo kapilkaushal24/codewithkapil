@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { absolute, crumbsLd, pageMeta, personLd, shareImage } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { cache } from "react";
 import { api, getSite } from "@/lib/api";
@@ -11,7 +13,7 @@ const getCourse = cache((slug: string) => api<CourseDetail>(`/api/courses/${enco
 
 export async function generateMetadata({ params }: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const c = await getCourse((await params).slug);
-  return { title: c.title, description: c.summary ?? undefined, openGraph: { images: c.coverImage ? [c.coverImage] : undefined } };
+  return pageMeta({ path: `/courses/${c.slug}`, title: c.title, description: c.summary, image: c.coverImage, index: c.status !== "ComingSoon", more: "A step-by-step course for .NET developers." });
 }
 
 export default async function CoursePage({ params }: PageProps<"/courses/[slug]">) {
@@ -24,6 +26,12 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
 
   return (
     <>
+      <JsonLd items={[crumbsLd(s, [["Courses", "/courses"], [c.title, `/courses/${c.slug}`]]), {
+        "@type": "Course", name: c.title, description: c.summary ?? c.title, url: absolute(s, `/courses/${c.slug}`), inLanguage: "en",
+        image: c.coverImage ? absolute(s, shareImage(c.coverImage)) : undefined, isAccessibleForFree: c.isFree, educationalLevel: c.level, teaches: c.outcomes,
+        provider: personLd(s),
+        hasPart: published.map((l) => ({ "@type": "LearningResource", name: l.title, url: absolute(s, `/courses/${c.slug}/${l.slug}`) })),
+      }]} />
       <section className="course-hero">
         <div className="container course-hero-grid">
           <div>

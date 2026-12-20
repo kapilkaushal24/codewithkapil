@@ -1,5 +1,6 @@
 import { LogoMark } from "@/components/LogoMark";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { api, getSite } from "@/lib/api";
 import type { Faq, Freebie, IssueSummary } from "@/lib/types";
@@ -9,7 +10,7 @@ import { SubscribeForm } from "@/components/SubscribeForm";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings: s } = await getSite();
-  return { title: s.newsletterName, description: s.newsletterPitch };
+  return pageMeta({ path: "/newsletter", title: `${s.newsletterName}: weekly .NET newsletter`, description: s.newsletterPitch });
 }
 
 

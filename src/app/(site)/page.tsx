@@ -1,3 +1,7 @@
+import type { Metadata } from "next";
+import { pageMeta, personLd, websiteLd } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { img } from "@/lib/img";
 import Link from "next/link";
 import { api, getSite } from "@/lib/api";
 import type { HomePayload } from "@/lib/types";
@@ -26,6 +30,8 @@ function Head({ kicker, children, note, link }: { kicker: string; children: Reac
   );
 }
 
+export const generateMetadata = (): Promise<Metadata> => pageMeta({ path: "/" });
+
 export default async function Home() {
   const [{ settings: s, counts, stats }, home] = await Promise.all([getSite(), api<HomePayload>("/api/home")]);
   const first = s.authorName.split(" ")[0];
@@ -37,6 +43,7 @@ export default async function Home() {
 
   return (
     <div className="home">
+      <JsonLd items={[websiteLd(s), personLd(s)]} />
       <HomeFx />
       {/* ── 1 · Hero ─────────────────────────────────────────── */}
       <section className="sheet sheet-base hero2">
@@ -49,7 +56,7 @@ export default async function Home() {
             {words.map((w, i) => (
               <span key={i} className="w" style={{ "--i": i } as React.CSSProperties} aria-hidden="true">
                 {[...w].map((c, j) => <span key={j} className="ch">{c}</span>)}
-                {i === 0 && s.authorPhoto && <span className="face" data-cursor="Hi!"><img src={s.authorPhoto} alt="" /></span>}
+                {i === 0 && s.authorPhoto && <span className="face" data-cursor="Hi!"><img src={img(s.authorPhoto, 320)} alt="" /></span>}
               </span>
             ))}{" "}
             <span className="w serif hl" style={{ "--i": words.length } as React.CSSProperties} aria-hidden="true">{s.heroHighlight}</span>
@@ -92,7 +99,7 @@ export default async function Home() {
       <section className="sheet sheet-alt">
         <div className="container about2">
           <figure className="about2-photo">
-            {s.authorPhoto && <img src={s.authorPhoto} alt={s.authorName} />}
+            {s.authorPhoto && <img src={img(s.authorPhoto, 900)} alt={s.authorName} loading="lazy" />}
             <Stamp text={`${s.siteName} · .NET · AI · Cloud`} center="K" />
             <figcaption><strong>{s.authorName}</strong><span>{s.authorTitle}{s.location ? ` · ${s.location}` : ""}</span></figcaption>
           </figure>

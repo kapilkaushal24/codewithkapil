@@ -7,9 +7,12 @@ import { SubscribeForm } from "@/components/SubscribeForm";
 import { SearchModal } from "@/components/SearchModal";
 import { Effects } from "@/components/Effects";
 import { CookieNotice } from "@/components/Client";
+import { Analytics, CountVisit } from "@/components/Visits";
+import { gaId } from "@/lib/ga";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { settings: s, navLinks } = await getSite();
+  const ga = gaId(s);
   const [first, rest] = splitOnce(s.siteName);
   const ext = (newTab: boolean) => (newTab ? { target: "_blank", rel: "noopener" } : {});
 
@@ -33,7 +36,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Social s={s} />
           </div>
           <div>
-            <h4>Explore</h4>
+            <p className="footer-h">Explore</p>
             <Link href="/blog">Blog</Link>
             <Link href="/categories">Categories</Link>
             {s.navCourses && <Link href="/courses">Courses</Link>}
@@ -41,9 +44,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             {s.navProjects && <Link href="/projects">Projects</Link>}
             {s.navInterview && <Link href="/interview">Interview prep</Link>}
             <a href="/rss.xml">RSS feed</a>
+            <Link href="/privacy">Privacy</Link>
           </div>
           <div>
-            <h4>Connect</h4>
+            <p className="footer-h">Connect</p>
             {s.topmateUrl && <a href={s.topmateUrl} target="_blank" rel="noopener">Book a 1:1 call ↗</a>}
             {s.navNewsletter && <Link href="/newsletter">Newsletter</Link>}
             {s.navNewsletter && <Link href="/free">Free downloads</Link>}
@@ -56,7 +60,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </div>
           {s.navNewsletter && (
             <div className="footer-sub">
-              <h4>{s.newsletterName}</h4>
+              <p className="footer-h">{s.newsletterName}</p>
               <p className="muted small">{s.newsletterSchedule}. Unsubscribe anytime.</p>
               <SubscribeForm source="footer" />
             </div>
@@ -70,7 +74,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </footer>
 
       <SearchModal />
-      {s.cookieBanner && <CookieNotice />}
+      {ga ? <Analytics id={ga} /> : s.cookieBanner && <CookieNotice />}
+      <CountVisit />
       <Effects />
       {s.headHtml && <div hidden dangerouslySetInnerHTML={{ __html: s.headHtml }} />}
     </>

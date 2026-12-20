@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Fragment } from "react";
 import { api, getSite } from "@/lib/api";
@@ -22,7 +23,14 @@ async function load(sp: Search) {
 export async function generateMetadata({ searchParams }: PageProps<"/blog">): Promise<Metadata> {
   const sp = (await searchParams) as Search;
   const [{ settings: s }, data] = await Promise.all([getSite(), load(sp)]);
-  return { title: data.current ? `${data.current.name} articles` : "Blog", description: data.current?.description ?? s.blogIntro };
+  const page = data.page > 1 ? `?page=${data.page}` : "";
+  // A topic has its own hub page, and tag or search results only repeat articles, so those are not listed separately.
+  const path = data.current ? `/topics/${data.current.slug}` : `/blog${sp.tag || sp.q ? "" : page}`;
+  return pageMeta({
+    path, title: data.current ? `${data.current.name} articles` : `.NET, AI and cloud articles${page ? ` (page ${data.page})` : ""}`,
+    description: data.current?.description ?? s.blogIntro, index: !(sp.tag || sp.q || (data.current && page)),
+    more: `${plural(data.total, "article")} by ${s.authorName}, with code you can use at work.`,
+  });
 }
 
 export default async function Blog({ searchParams }: PageProps<"/blog">) {

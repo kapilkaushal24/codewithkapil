@@ -60,6 +60,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <Link className="brand" href="/admin"><LogoMark animate={false} /><span className="brand-name">Admin</span></Link>
           <nav>
             <Link className={isActive("/admin") ? "active" : undefined} href="/admin">📊 Dashboard</Link>
+            <Link className={isActive("/admin/visitors") ? "active" : undefined} href="/admin/visitors">📈 Visitors</Link>
             {sections.map((section) => (
               <div key={section} style={{ display: "contents" }}>
                 <div className="side-label">{section}</div>

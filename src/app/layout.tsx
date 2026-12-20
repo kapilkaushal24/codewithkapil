@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { getSite } from "@/lib/api";
+import { shareImage, siteBase } from "@/lib/seo";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
@@ -11,22 +12,20 @@ const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], w
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings: s } = await getSite();
+  const bing = verificationCode(s.bingVerification);
   return {
     metadataBase: siteBase(s.siteUrl),
     title: { default: `${s.siteName} — ${s.tagline}`, template: `%s · ${s.siteName}` },
     description: s.metaDescription,
-    openGraph: { siteName: s.siteName, type: "website", images: s.ogImage ? [s.ogImage] : undefined },
+    openGraph: { siteName: s.siteName, type: "website", images: s.ogImage ? [shareImage(s.ogImage)] : undefined },
     twitter: { card: "summary_large_image" },
     alternates: { types: { "application/rss+xml": "/rss.xml" } },
-    icons: {
-      icon:
-        "data:image/svg+xml," +
-        encodeURIComponent(
-          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect rx='14' width='64' height='64' fill='#0b0b10'/><rect x='44' y='44' width='8' height='8' rx='2' fill='#c8f560'/><text x='50%' y='58%' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='700' font-size='32' fill='white'>K</text></svg>",
-        ),
-    },
+    verification: { google: verificationCode(s.googleVerification), other: bing ? { "msvalidate.01": bing } : undefined },
   };
 }
+
+/** Accepts the bare code or the whole <meta … content="code"> tag pasted from Search Console. */
+const verificationCode = (v: string | null | undefined) => (/content\s*=\s*["']([^"']+)["']/i.exec(v ?? "")?.[1] ?? v ?? "").trim() || undefined;
 
 // Applies the visitor's saved theme before first paint, so there is no flash.
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()`;
@@ -47,18 +46,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>{children}</body>
     </html>
   );
-}
-
-/** The site's public address for absolute links: Settings → Public site URL, then Netlify's URL, then localhost. */
-function siteBase(siteUrl: string | null | undefined): URL {
-  for (const candidate of [siteUrl, process.env.URL, process.env.DEPLOY_PRIME_URL]) {
-    const v = candidate?.trim();
-    if (!v) continue;
-    try {
-      return new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); // "codewithkapil.com" works too
-    } catch { /* not a valid address: try the next one */ }
-  }
-  return new URL("http://localhost:3000");
 }
 
 function safeColor(value: string | null | undefined, fallback: string) {

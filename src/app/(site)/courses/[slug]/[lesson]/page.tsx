@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { absolute, crumbsLd, pageMeta, personLd } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { cache } from "react";
 import { api, getSite } from "@/lib/api";
@@ -11,7 +13,10 @@ const getLesson = cache((course: string, lesson: string) =>
 export async function generateMetadata({ params }: PageProps<"/courses/[slug]/[lesson]">): Promise<Metadata> {
   const { slug, lesson } = await params;
   const d = await getLesson(slug, lesson);
-  return { title: `${d.lesson.title} · ${d.course.title}`, description: d.lesson.summary ?? d.course.summary ?? undefined };
+  return pageMeta({
+    path: `/courses/${slug}/${lesson}`, title: d.lesson.title, description: d.lesson.summary ?? d.course.summary, image: d.course.coverImage,
+    more: `A lesson from the course ${d.course.title}.`,
+  });
 }
 
 export default async function LessonPage({ params }: PageProps<"/courses/[slug]/[lesson]">) {
@@ -43,6 +48,11 @@ export default async function LessonPage({ params }: PageProps<"/courses/[slug]/
 
   return (
     <div className="container lesson-layout">
+      <JsonLd items={[crumbsLd(s, [["Courses", "/courses"], [c.title, `/courses/${c.slug}`], [l.title, `/courses/${c.slug}/${l.slug}`]]), {
+        "@type": "LearningResource", learningResourceType: "Lesson", name: l.title, description: l.summary ?? undefined, inLanguage: "en",
+        url: absolute(s, `/courses/${c.slug}/${l.slug}`), timeRequired: l.durationMinutes > 0 ? `PT${l.durationMinutes}M` : undefined,
+        author: personLd(s), isPartOf: { "@type": "Course", name: c.title, url: absolute(s, `/courses/${c.slug}`), provider: { "@id": absolute(s, "/about#person") } },
+      }]} />
       <div className="progress" aria-hidden="true"><span id="read-progress" /></div>
       <nav className="lesson-nav card" aria-label="Course lessons">
         <Link className="small" href={`/courses/${c.slug}`}>← {c.title}</Link>

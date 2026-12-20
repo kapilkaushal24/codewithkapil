@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CourseCard as Course, Faq, Freebie, PostCard as Post, Project, Settings, Testimonial, Tool } from "@/lib/types";
 import { formatDate } from "@/lib/format";
+import { img } from "@/lib/img";
 import { SubscribeForm } from "./SubscribeForm";
 
 /** Social links; only the ones filled in under Settings → Contact & social are shown. */
@@ -41,7 +42,7 @@ export function PostCard({ p }: { p: Post }) {
   return (
     <article className="card post-card">
       <Link href={`/blog/${p.slug}`} className="post-cover" tabIndex={-1} aria-hidden="true">
-        {p.coverImage ? <img src={p.coverImage} alt="" loading="lazy" /> : <span className="cover-fallback">{p.category?.name ?? "Article"}</span>}
+        {p.coverImage ? <img src={img(p.coverImage, 800)} alt="" loading="lazy" /> : <span className="cover-fallback">{p.category?.name ?? "Article"}</span>}
       </Link>
       <div className="post-body">
         <div className="meta">
@@ -64,7 +65,7 @@ export function CourseCard({ c }: { c: Course }) {
   return (
     <article className={`card course-card${soon ? " is-soon" : ""}`}>
       <div className="course-top">
-        {c.coverImage && <img src={c.coverImage} alt="" loading="lazy" />}
+        {c.coverImage && <img src={img(c.coverImage, 800)} alt="" loading="lazy" />}
         <div className="course-tags">
           {soon ? <span className="chip chip-soft">Coming soon</span>
             : c.isFree ? <span className="chip chip-green">Free</span>
@@ -104,7 +105,7 @@ export function FaqList({ items }: { items: Faq[] }) {
 export function AuthorBox({ s }: { s: Settings }) {
   return (
     <div className="author-box card">
-      {s.authorPhoto && <img src={s.authorPhoto} alt={s.authorName} />}
+      {s.authorPhoto && <img src={img(s.authorPhoto, 240)} alt={s.authorName} loading="lazy" />}
       <div>
         <div className="eyebrow">Written by</div>
         <h3>{s.authorName}</h3>
@@ -194,15 +195,15 @@ export function Steps({ items }: { items: { title: string; text: string }[] }) {
 }
 
 /** A free download with its sign-up form: the reader subscribes and gets the file. */
-export function FreebieCta({ f, source, compact = false }: { f: Freebie; source: string; compact?: boolean }) {
+export function FreebieCta({ f, source, compact = false, heading: Heading = "h2" }: { f: Freebie; source: string; compact?: boolean; heading?: "h1" | "h2" }) {
   return (
     <section className={`card freebie-cta${compact ? " is-compact" : ""}`} aria-label={`Free download: ${f.title}`}>
       <div className="freebie-art" aria-hidden="true">
-        {f.coverImage ? <img src={f.coverImage} alt="" /> : <div className="freebie-doc"><span>PDF</span><b>{f.title}</b></div>}
+        {f.coverImage ? <img src={img(f.coverImage, 700)} alt="" loading="lazy" /> : <div className="freebie-doc"><span>PDF</span><b>{f.title}</b></div>}
       </div>
       <div>
         <div className="eyebrow">Free download</div>
-        <h2>{f.title}</h2>
+        <Heading className="freebie-title">{f.title}</Heading>
         <p className="muted">{f.summary}</p>
         {!compact && f.includes.length > 0 && <ul className="checks">{f.includes.map((x) => <li key={x}>{x}</li>)}</ul>}
         <SubscribeForm source={source} freebie={f.slug} button={f.buttonText || "Get it free"} />

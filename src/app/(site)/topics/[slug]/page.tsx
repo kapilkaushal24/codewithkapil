@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { crumbsLd, pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { api, getSite } from "@/lib/api";
 import type { Category, CourseCard as Course, PostCard as Post } from "@/lib/types";
 import { plural } from "@/lib/format";
 import { CourseCard, PostCard } from "@/components/Bits";
@@ -14,16 +16,21 @@ interface TopicPayload {
 
 export async function generateMetadata({ params }: PageProps<"/topics/[slug]">): Promise<Metadata> {
   const d = await api<TopicPayload>(`/api/topics/${(await params).slug}`);
-  return { title: `${d.category.name} guides`, description: d.category.description ?? `Everything on ${d.category.name}: articles, series and courses.` };
+  return pageMeta({
+    path: `/topics/${d.category.slug}`, title: `${d.category.name} guides and articles`, description: d.category.description ?? `Everything on ${d.category.name}.`,
+    more: `${plural(d.count, "practical article")}${d.courses.length ? ` and ${plural(d.courses.length, "course")}` : ""} for developers.`, index: d.count + d.courses.length > 0,
+  });
 }
 
 export default async function Topic({ params }: PageProps<"/topics/[slug]">) {
-  const d = await api<TopicPayload>(`/api/topics/${(await params).slug}`);
+  const { slug } = await params;
+  const [{ settings: s }, d] = await Promise.all([getSite(), api<TopicPayload>(`/api/topics/${slug}`)]);
   const c = d.category;
   const startSlugs = new Set(d.start.map((p) => p.slug));
   const rest = d.posts.filter((p) => !startSlugs.has(p.slug));
   return (
     <>
+      <JsonLd items={[crumbsLd(s, [["Topics", "/categories"], [c.name, `/topics/${c.slug}`]])]} />
       <section className="page-head container topic-head" style={{ "--chip": c.color } as React.CSSProperties}>
         <div className="eyebrow"><span className="cat-dot" /> Topic hub · {plural(d.count, "article")}{d.courses.length ? ` · ${plural(d.courses.length, "course")}` : ""}{d.series.length ? ` · ${d.series.length} series` : ""}</div>
         <h1>{c.name} <span className="serif">guides</span></h1>

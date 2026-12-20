@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { api } from "@/lib/api";
 import type { Tool } from "@/lib/types";
 import { ToolCard } from "@/components/Bits";
 
-export const metadata: Metadata = {
-  title: "Tools & resources",
-  description: "The tools, templates and resources I use to build software and create content.",
-};
+export const generateMetadata = (): Promise<Metadata> => pageMeta({
+  path: "/resources", title: "Tools and resources for .NET developers",
+  description: "The tools, templates and resources I use to build .NET software, work with AI and create content, with a note on each one.",
+});
 
 export default async function Resources() {
   const groups = await api<{ name: string; items: Tool[] }[]>("/api/resources");

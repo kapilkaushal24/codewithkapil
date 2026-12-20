@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { cache } from "react";
 import { api, getSite } from "@/lib/api";
@@ -10,7 +11,8 @@ const getIssue = cache((slug: string) => api<IssueDetail>(`/api/newsletter/${enc
 
 export async function generateMetadata({ params }: PageProps<"/newsletter/[slug]">): Promise<Metadata> {
   const i = await getIssue((await params).slug);
-  return { title: i.subject, description: i.preview ?? undefined };
+  const { settings: s } = await getSite();
+  return pageMeta({ path: `/newsletter/${i.slug}`, title: i.subject, description: i.preview, article: i.publishedAt ? { published: i.publishedAt } : undefined, more: `An issue of ${s.newsletterName}, the weekly .NET, AI and cloud newsletter.` });
 }
 
 export default async function Issue({ params }: PageProps<"/newsletter/[slug]">) {

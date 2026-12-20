@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { absolute, crumbsLd, pageMeta, personLd, shareImage } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { img } from "@/lib/img";
 import Link from "next/link";
 import { cache } from "react";
 import { api, getSite } from "@/lib/api";
@@ -13,12 +16,10 @@ const getPost = cache((slug: string) => api<PostDetail>(`/api/posts/${encodeURIC
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const p = await getPost((await params).slug);
-  return {
-    title: p.seoTitle ?? p.title,
-    description: p.seoDescription ?? p.excerpt ?? undefined,
-    alternates: { canonical: `/blog/${p.slug}` },
-    openGraph: { type: "article", title: p.title, description: p.excerpt ?? undefined, images: p.coverImage ? [p.coverImage] : undefined, publishedTime: p.publishedAt },
-  };
+  return pageMeta({
+    path: `/blog/${p.slug}`, title: p.seoTitle || p.title, description: p.seoDescription || p.excerpt, image: p.coverImage,
+    article: { published: p.publishedAt, modified: p.updatedAt, tags: p.tags },
+  });
 }
 
 export default async function Article({ params }: PageProps<"/blog/[slug]">) {
@@ -27,14 +28,17 @@ export default async function Article({ params }: PageProps<"/blog/[slug]">) {
   const freebie = freebies.find((f) => f.featured);
   const updated = p.updatedAt && p.updatedAt.slice(0, 10) > p.publishedAt.slice(0, 10);
   const ld = {
-    "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt,
+    "@type": "BlogPosting", headline: p.title, description: p.seoDescription || p.excerpt || undefined, inLanguage: "en",
     datePublished: p.publishedAt, dateModified: p.updatedAt ?? p.publishedAt,
-    author: { "@type": "Person", name: s.authorName }, image: p.coverImage ?? undefined,
+    mainEntityOfPage: absolute(s, `/blog/${p.slug}`), url: absolute(s, `/blog/${p.slug}`),
+    image: p.coverImage ? [absolute(s, shareImage(p.coverImage))] : undefined,
+    author: personLd(s), publisher: { "@id": absolute(s, "/about#person") },
+    articleSection: p.category?.name, keywords: p.tags.length ? p.tags.join(", ") : undefined, isPartOf: { "@id": absolute(s, "/#website") },
   };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <JsonLd items={[ld, crumbsLd(s, [["Blog", "/blog"], ...(p.category ? [[p.category.name, `/topics/${p.category.slug}`] as [string, string]] : []), [p.title, `/blog/${p.slug}`]])]} />
       <div className="progress" aria-hidden="true"><span id="read-progress" /></div>
       <article className="container article">
         <header className="article-head">
@@ -46,13 +50,13 @@ export default async function Article({ params }: PageProps<"/blog/[slug]">) {
           <h1>{p.title}</h1>
           {p.excerpt && <p className="lead">{p.excerpt}</p>}
           <div className="meta">
-            {s.authorPhoto && <img className="avatar" src={s.authorPhoto} alt="" />}
+            {s.authorPhoto && <img className="avatar" src={img(s.authorPhoto, 96)} alt="" />}
             <span>{s.authorName}</span><span>·</span>
             <span>{formatDate(p.publishedAt)}</span>
             {updated && <span>· Updated {formatDate(p.updatedAt)}</span>}
             <span>·</span><span>{p.readMinutes} min read</span>
           </div>
-          {p.coverImage && <img className="article-cover" src={p.coverImage} alt="" />}
+          {p.coverImage && <img className="article-cover" src={img(p.coverImage, 1400)} alt="" fetchPriority="high" />}
         </header>
 
         <div className="article-grid">

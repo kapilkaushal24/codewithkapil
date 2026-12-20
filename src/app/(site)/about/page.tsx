@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { absolute, pageMeta, personLd } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { img } from "@/lib/img";
 import Link from "next/link";
 import { api, getSite } from "@/lib/api";
 import type { Faq, Stat, ToolGroup } from "@/lib/types";
@@ -9,7 +12,7 @@ interface AboutPayload { timeline: { year: string; text: string }[]; toolkit: To
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings: s } = await getSite();
-  return { title: "About", description: s.authorShortBio };
+  return pageMeta({ path: "/about", title: `About ${s.authorName}`, description: s.authorShortBio });
 }
 
 export default async function About() {
@@ -18,8 +21,9 @@ export default async function About() {
   const [firstName, lastName] = i < 0 ? [s.authorName, ""] : [s.authorName.slice(0, i), s.authorName.slice(i + 1)];
   return (
     <>
+      <JsonLd items={[{ "@type": "ProfilePage", url: absolute(s, "/about"), mainEntity: personLd(s) }]} />
       <section className="container about-hero">
-        {s.authorPhoto && <img className="about-photo" src={s.authorPhoto} alt={s.authorName} />}
+        {s.authorPhoto && <img className="about-photo" src={img(s.authorPhoto, 900)} alt={s.authorName} />}
         <div>
           <div className="eyebrow">About</div>
           <h1>{firstName}{lastName && <><br /><span className="serif">{lastName}</span></>}</h1>

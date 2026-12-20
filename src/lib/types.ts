@@ -18,6 +18,7 @@ export interface Settings {
   contactEmail: string | null; contactResponseNote: string; contactIntents: string;
   linkedInUrl: string | null; gitHubUrl: string | null; youTubeUrl: string | null; xUrl: string | null; instagramUrl: string | null; topmateUrl: string | null; tipJarUrl: string | null;
   siteUrl: string; metaDescription: string; ogImage: string | null; footerText: string; cookieBanner: boolean; headHtml: string | null;
+  googleVerification: string | null; bingVerification: string | null; gaId: string | null;
 }
 
 export interface NavLink { id: number; label: string; url: string; location: "Header" | "Footer"; newTab: boolean; sortOrder: number }
@@ -80,7 +81,7 @@ export interface CourseDetail {
 export interface QuickCheckItem { question: string; options: string[]; correct: number; explain: string }
 
 export interface LessonPayload {
-  course: { title: string; slug: string; summary: string | null; modules: ModuleRef[] };
+  course: { title: string; slug: string; summary: string | null; coverImage: string | null; modules: ModuleRef[] };
   lesson: { id: number; title: string; slug: string; summary: string | null; videoUrl: string | null; durationMinutes: number; html: string; toc: TocItem[]; quiz: QuickCheckItem[]; embedUrl: string | null };
   index: number; total: number; publishedTotal: number; prev: SlugLink | null; next: SlugLink | null; upcoming: string | null; isAdmin: boolean;
 }

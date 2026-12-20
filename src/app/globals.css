@@ -501,7 +501,8 @@ aside .author-box { flex-direction: column; margin-top: 0; }
 /* ── Footer ───────────────────────────────────────────────────── */
 .site-footer { position: relative; border-top: 1px solid var(--border); padding: 5rem 0 0; margin-top: 6rem; overflow: hidden; }
 .footer-grid { display: grid; grid-template-columns: 1.3fr .7fr .7fr 1.4fr; gap: 2.5rem; }
-.footer-grid h4 { font: 500 .7rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 1.1rem; }
+.qa-topic { margin-top: 2.2rem; }
+.footer-grid .footer-h { font: 500 .7rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 1.1rem; }
 .footer-grid > div > a:not(.brand) { display: block; padding: .28rem 0; color: var(--text-2); font-size: .95rem; }
 .footer-grid > div > a:not(.brand):hover { color: var(--accent); }
 .footer-grid .brand { margin-bottom: 1rem; }
@@ -658,10 +659,10 @@ button:disabled { opacity: .6; cursor: progress; }
 
 /* ── Free downloads ── */
 .freebie-cta { display: grid; grid-template-columns: minmax(160px, 240px) 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; padding: clamp(1.5rem, 4vw, 2.6rem); background: radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 55%), var(--surface); }
-.freebie-cta h2 { margin: .3rem 0 .5rem; }
+.freebie-cta .freebie-title { margin: .3rem 0 .5rem; font-size: clamp(1.7rem, 3.4vw, 2.7rem); }
 .freebie-cta .checks { margin: 1rem 0 1.3rem; gap: .45rem; font-size: .93rem; }
 .freebie-cta.is-compact { grid-template-columns: 120px 1fr; padding: 1.5rem; margin-top: 2rem; }
-.freebie-cta.is-compact h2 { font-size: 1.3rem; }
+.freebie-cta.is-compact .freebie-title { font-size: 1.3rem; }
 .freebie-art img { width: 100%; border-radius: 12px; box-shadow: var(--shadow); }
 .freebie-doc { aspect-ratio: 3 / 4; border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; color: #fff; background: linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #000)); box-shadow: 0 20px 40px -18px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 0 0 1px rgba(255,255,255,.12); transform: rotate(-3deg); }
 .freebie-doc span { font: 600 .7rem var(--mono); letter-spacing: .12em; opacity: .85; }

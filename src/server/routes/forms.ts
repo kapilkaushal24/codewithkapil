@@ -4,6 +4,7 @@ import { insert, one, sql } from "../db";
 import { emailProvider, sendEmail, wrapEmail } from "../email";
 import { getSettings, invalidateCache } from "../site";
 import { badRequest, baseUrl, escapeHtml, isEmail } from "../util";
+import { recordVisit } from "../visits";
 import type { Route } from "../router";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -11,6 +12,12 @@ const token = () => randomBytes(16).toString("hex");
 const clean = (v: unknown, max = 10_000) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export const formRoutes: Route[] = [
+  // ── Counts a page view (see visits.ts). The signed-in admin is not counted. ──
+  ["POST", "/api/visit", {}, async ({ req, json, session, ip }) => {
+    if (!session) await recordVisit(req.headers, ip, (await json()) ?? {});
+    return { ok: true };
+  }],
+
   // state: pending | confirmed | already | invalid
   ["POST", "/api/newsletter/subscribe", { limit: true }, async ({ req, json }) => {
     const body = await json();
