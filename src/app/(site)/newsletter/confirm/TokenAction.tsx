@@ -25,6 +25,6 @@ export function TokenAction({ endpoint, token, ok, failed, retrySource, free }: 
   }, [endpoint, token, free]);
 
   if (state === "busy") return <p className="lead" role="status">One moment…</p>;
-  if (state === "ok") return <>{ok}{download && <a className="btn btn-primary btn-lg" href={download.url} download>Download {download.title} ↓</a>}</>;
+  if (state === "ok") return <>{ok}{download && <div className="download-ready"><p><strong>{download.title}</strong></p><a className="btn btn-primary btn-lg" href={download.url} download>Download the PDF ↓</a></div>}</>;
   return <>{failed}{retrySource && <SubscribeForm source={retrySource} />}</>;
 }

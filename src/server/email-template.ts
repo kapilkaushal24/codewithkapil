@@ -1,12 +1,13 @@
 import "server-only";
 import { splitIssue } from "@/lib/covers";
+import type { EmailImage } from "./email-images";
 import type { Settings } from "./site";
 import { escapeHtml } from "./util";
 
 /*
  * The one layout every email uses: dark header with the logo, art and title, a light reading card, a dark footer.
- * Email apps ignore most modern CSS, so this is tables with inline styles, and the pictures are plain JPG/PNG files
- * in public/images/email (SVG and WebP don't show in every inbox).
+ * Email apps ignore most modern CSS, so this is tables with inline styles, and the pictures are JPG/PNG (SVG and WebP
+ * don't show in every inbox) sent inside the email, see email-images.ts.
  */
 export interface EmailContent {
   /** Site root, without a trailing slash. Links and pictures in emails need full addresses. */
@@ -28,7 +29,10 @@ export interface EmailContent {
   signed?: boolean;
 }
 
-export interface Email { subject: string; html: string; text: string }
+export interface Email { subject: string; html: string; text: string; images: EmailImage[] }
+
+/** Address of a picture that travels inside the email. */
+export const imageId = (name: EmailImage) => `${name}@codewithkapil`;
 
 const SANS = `'Bricolage Grotesque','Segoe UI',Roboto,Helvetica,Arial,sans-serif`;
 const MONO = `'Geist Mono',Consolas,Menlo,'Courier New',monospace`;
@@ -89,12 +93,12 @@ export function renderEmail(s: Settings, subject: string, c: EmailContent): Emai
 
   const button = c.button ? `
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 20px"><tr><td bgcolor="${accent}" style="background:${accent};border-radius:999px">
-        <a href="${escapeHtml(c.button.url)}" style="display:inline-block;padding:15px 30px;font:700 16px/1.2 ${SANS};color:#ffffff;text-decoration:none">${escapeHtml(c.button.text)} &rarr;</a>
+        <a href="${escapeHtml(c.button.url)}" style="display:inline-block;padding:15px 26px;font:700 16px/1.2 ${SANS};color:#ffffff;text-decoration:none">${escapeHtml(c.button.text)}</a>
       </td></tr></table>` : "";
   const note = c.note ? `<p style="margin:0;font-size:13px;line-height:1.6;color:${MUTED}">${c.note}</p>` : "";
   const signature = c.signed ? `
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px;border-top:1px solid ${LINE};width:100%"><tr>
-        <td width="52" style="padding:20px 14px 0 0"><img src="${root}/images/email/kapil.jpg" width="52" height="52" alt="" style="display:block;border-radius:50%;border:0"></td>
+        <td width="52" style="padding:20px 14px 0 0"><img src="cid:${imageId("kapil.jpg")}" width="52" height="52" alt="" style="display:block;border-radius:50%;border:0"></td>
         <td style="padding-top:20px;font:14px/1.45 ${SANS};color:${MUTED}"><strong style="font-size:16px;color:${INK}">${author}</strong>${s.authorTitle ? `<br>${escapeHtml(String(s.authorTitle))}` : ""}</td>
       </tr></table>` : "";
 
@@ -107,11 +111,11 @@ export function renderEmail(s: Settings, subject: string, c: EmailContent): Emai
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="${NIGHT}" style="width:100%;max-width:600px;background:${NIGHT};border-radius:20px;overflow:hidden">
   <tr><td class="px" bgcolor="${NIGHT}" style="background:${NIGHT};padding:22px 36px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td><a href="${root}" style="text-decoration:none"><img src="${root}/images/email/logo.png" width="36" height="36" alt="" style="display:inline-block;vertical-align:middle;border:0"><span style="padding-left:10px;font:700 17px/36px ${SANS};color:#ffffff;vertical-align:middle">${name}</span></a></td>
+      <td><a href="${root}" style="text-decoration:none"><img src="cid:${imageId("logo.png")}" width="36" height="36" alt="" style="display:inline-block;vertical-align:middle;border:0"><span style="padding-left:10px;font:700 17px/36px ${SANS};color:#ffffff;vertical-align:middle">${name}</span></a></td>
       <td class="tag" align="right" style="font:12px/1.4 ${MONO};color:#8d88a6">${tagline}</td>
     </tr></table>
   </td></tr>${c.art ? `
-  <tr><td bgcolor="${NIGHT}" style="background:${NIGHT}"><img src="${root}/images/email/newsletter.jpg" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>` : ""}
+  <tr><td bgcolor="${NIGHT}" style="background:${NIGHT}"><img src="cid:${imageId("newsletter.jpg")}" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>` : ""}
   <tr><td class="px" bgcolor="${NIGHT}" style="background:${NIGHT};padding:${c.art ? "14px" : "18px"} 36px 34px">
     <span style="display:inline-block;padding:5px 12px;border-radius:999px;background:${lime};font:700 11px/1.5 ${MONO};letter-spacing:.06em;text-transform:uppercase;color:#0b0b10">${escapeHtml(c.eyebrow)}</span>
     <h1 class="title" style="margin:14px 0 0;font:700 30px/1.18 ${SANS};letter-spacing:-.02em;color:#ffffff">${escapeHtml(c.title)}</h1>
@@ -130,7 +134,8 @@ export function renderEmail(s: Settings, subject: string, c: EmailContent): Emai
 
   const text = [c.title, toText(c.body), c.button && `${c.button.text}:\n${c.button.url}`, c.note && toText(c.note), "--", c.footer && toText(c.footer), `${s.siteName}: ${root}`]
     .filter(Boolean).join("\n\n");
-  return { subject, html, text };
+  const images: EmailImage[] = ["logo.png", ...(c.art ? ["newsletter.jpg" as const] : []), ...(c.signed ? ["kapil.jpg" as const] : [])];
+  return { subject, html, text, images };
 }
 
 // ── The emails the site sends ──

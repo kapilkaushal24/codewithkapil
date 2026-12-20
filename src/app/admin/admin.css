@@ -41,9 +41,9 @@
 .admin-table .right { text-align: right; }
 .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: .4rem; vertical-align: -2px; }
 .admin-form { display: grid; gap: 1rem; }
-.admin-form .group { padding: 1.25rem 1.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; border: 1px solid var(--border); margin: 0; }
+.admin-form .group { padding: 1.25rem 1.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; border: 1px solid var(--border); margin: 0; min-width: 0; }
 .admin-form legend { font: 700 1rem var(--display); padding: 0 .4rem; }
-.field { display: flex; flex-direction: column; gap: .35rem; }
+.field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
 .field.wide { grid-column: 1 / -1; }
 .field > label { font-weight: 600; font-size: .85rem; }
 .field .req { color: #f87171; margin-left: 2px; }
@@ -119,3 +119,6 @@
 .visit-google { margin-bottom: 1rem; }
 .visit-google li { margin-bottom: .5rem; }
 .visit-google code { overflow-wrap: anywhere; }
+/* the Markdown editor has a wide minimum size: let the form shrink below it on phones */
+.admin-form { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 600px) { .admin-form .group { grid-template-columns: minmax(0, 1fr); } .save-bar { flex-wrap: wrap; } }
