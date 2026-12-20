@@ -1,4 +1,5 @@
 import "server-only";
+import { courseCover, postCover } from "@/lib/covers";
 import { one, sql, onLiveData } from "../db";
 import { markdownHtml, renderMarkdown } from "../markdown";
 import { fillStats, getCounts, getSettings, navLinks } from "../site";
@@ -16,7 +17,7 @@ const category = (p: Row) => (p.categoryId ? { id: p.categoryId, name: p.cName, 
 const catDto = (c: Row | null | undefined) => (c ? { id: c.id, name: c.name, slug: c.slug, color: c.color, description: c.description } : null);
 
 const postCard = (p: Row) => ({
-  id: p.id, title: p.title, slug: p.slug, excerpt: p.excerpt, coverImage: p.coverImage, publishedAt: p.publishedAt, isFeatured: p.isFeatured,
+  id: p.id, title: p.title, slug: p.slug, excerpt: p.excerpt, coverImage: postCover(p.coverImage), publishedAt: p.publishedAt, isFeatured: p.isFeatured,
   readMinutes: p.readMinutes > 0 ? p.readMinutes : readMinutes(p.content), category: category(p),
 });
 
@@ -24,7 +25,7 @@ const COURSE_SELECT = `select c.*, (select count(*)::int from lessons l join mod
   where m."courseId" = c.id and l."isPublished") as "lessonCount",
   (select count(*)::int from lessons l join modules m on m.id = l."moduleId" where m."courseId" = c.id) as "plannedLessons" from courses c`;
 const courseCard = (c: Row) => ({
-  id: c.id, title: c.title, slug: c.slug, summary: c.summary, coverImage: c.coverImage, status: c.status, level: c.level,
+  id: c.id, title: c.title, slug: c.slug, summary: c.summary, coverImage: courseCover(c.slug, c.coverImage), status: c.status, level: c.level,
   isFree: c.isFree, price: c.price, techTag: c.techTag, hours: c.hours, lessons: c.lessonCount, plannedLessons: c.plannedLessons,
 });
 const projectDto = (p: Row) => ({ id: p.id, name: p.name, summary: p.summary, tags: csv(p.tags), repoUrl: p.repoUrl, demoUrl: p.demoUrl, icon: p.icon });
@@ -135,7 +136,7 @@ export const publicRoutes: Route[] = [
     }
     const link = (p: Row | null) => (p ? { title: p.title, slug: p.slug } : null);
     return {
-      id: post.id, title: post.title, slug: post.slug, excerpt: post.excerpt, coverImage: post.coverImage, publishedAt: post.publishedAt,
+      id: post.id, title: post.title, slug: post.slug, excerpt: post.excerpt, coverImage: postCover(post.coverImage), publishedAt: post.publishedAt,
       updatedAt: post.updatedAt, isPublished: post.isPublished, seoTitle: post.seoTitle, seoDescription: post.seoDescription, series: post.series,
       tags: csv(post.tags), readMinutes: post.readMinutes > 0 ? post.readMinutes : readMinutes(post.content), category: category(post),
       html: body.html, toc: body.toc,
@@ -222,7 +223,7 @@ export const publicRoutes: Route[] = [
       sql<Row>(`${COURSE_SELECT} where c.id <> $1 and c.status = 'Active' order by c."sortOrder" limit 2`, [c.id]),
     ]);
     return {
-      id: c.id, title: c.title, slug: c.slug, summary: c.summary, coverImage: c.coverImage, status: c.status, level: c.level, isFree: c.isFree,
+      id: c.id, title: c.title, slug: c.slug, summary: c.summary, coverImage: courseCover(c.slug, c.coverImage), status: c.status, level: c.level, isFree: c.isFree,
       price: c.price, enrollUrl: c.enrollUrl, hours: c.hours, sourceCodeUrl: c.sourceCodeUrl, techTag: c.techTag,
       descriptionHtml: c.description?.trim() ? markdownHtml(c.description) : null,
       outcomes: lines(c.outcomes), prerequisites: lines(c.prerequisites),
@@ -248,7 +249,7 @@ export const publicRoutes: Route[] = [
     const link = (x?: Row) => (x ? { title: x.title, slug: x.slug } : null);
     return {
       course: {
-        title: c.title, slug: c.slug, summary: c.summary, coverImage: c.coverImage,
+        title: c.title, slug: c.slug, summary: c.summary, coverImage: courseCover(c.slug, c.coverImage),
         modules: c.modules.map((m) => ({
           id: m.id, title: m.title,
           lessons: m.lessons.map((x) => ({ id: x.id, title: x.title, slug: x.slug, isPublished: x.isPublished, durationMinutes: x.durationMinutes })),

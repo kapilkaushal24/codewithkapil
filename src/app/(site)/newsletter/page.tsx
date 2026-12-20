@@ -4,8 +4,8 @@ import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { api, getSite } from "@/lib/api";
 import type { Faq, Freebie, IssueSummary } from "@/lib/types";
-import { csv, formatDate, number, pairs } from "@/lib/format";
-import { FaqList, FreebieCta, SectionHead, Steps } from "@/components/Bits";
+import { csv, number, pairs } from "@/lib/format";
+import { FaqList, FreebieCta, IssueCard, IssueCover, SectionHead, Steps } from "@/components/Bits";
 import { SubscribeForm } from "@/components/SubscribeForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -36,6 +36,7 @@ export default async function Newsletter() {
           {latest && (
             <div className="inbox card">
               <div className="inbox-bar"><LogoMark size={28} animate={false} /><div><strong>{s.authorName}</strong><br /><span className="muted small">{latest.subject}</span></div></div>
+              <IssueCover subject={latest.subject} width={1000} eager />
               <p>{latest.preview}</p>
               <Link className="link-arrow" href={`/newsletter/${latest.slug}`}>Read this issue →</Link>
             </div>
@@ -52,13 +53,9 @@ export default async function Newsletter() {
       {freebie && <section className="container section-tight"><FreebieCta f={freebie} source="newsletter-download" /></section>}
 
       {data.issues.length > 0 && (
-        <section className="container section narrow">
+        <section className="container section">
           <SectionHead num="02">Past <span className="serif">issues</span></SectionHead>
-          <ul className="issue-list">
-            {data.issues.map((i) => (
-              <li key={i.id}><Link href={`/newsletter/${i.slug}`}><strong>{i.subject}</strong><span className="muted small">{formatDate(i.publishedAt)}</span></Link></li>
-            ))}
-          </ul>
+          <div className="grid grid-3">{data.issues.map((i) => <IssueCard key={i.id} i={i} />)}</div>
         </section>
       )}
 

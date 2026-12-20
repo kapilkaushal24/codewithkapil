@@ -134,7 +134,7 @@ input[type=checkbox], input[type=radio] { width: auto; accent-color: var(--accen
 
 /* ── Hero ─────────────────────────────────────────────────────── */
 .hero { position: relative; padding: clamp(3rem, 7vw, 6rem) 0 clamp(2.5rem, 5vw, 4rem); isolation: isolate; }
-.hero-compact { padding: clamp(2.5rem, 6vw, 5rem) 0 2rem; }
+.hero-compact { padding: clamp(2.5rem, 6vw, 5rem) 0 2rem; overflow-x: clip; }
 .hero::before { /* dot grid */
   content: ""; position: absolute; inset: -120px 0 0; z-index: -2;
   background-image: radial-gradient(color-mix(in srgb, var(--text) 16%, transparent) 1px, transparent 1px); background-size: 26px 26px;
@@ -225,8 +225,6 @@ a.card:hover, .post-card:hover, .course-card:hover { border-color: var(--border-
 .course-tags .chip { background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(8px); color: var(--text); }
 .course-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 1.2rem; }
 .course-card .eyebrow { margin: 0; }
-.course-card.is-soon { opacity: .72; }
-.course-card.is-soon:hover { opacity: 1; }
 
 /* Spotlight (latest article) */
 .spotlight { display: grid; grid-template-columns: 1.15fr 1fr; overflow: hidden; padding: .6rem; border-radius: var(--r-xl); }
@@ -327,7 +325,7 @@ a.card:hover, .post-card:hover, .course-card:hover { border-color: var(--border-
 .article-head h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); letter-spacing: -.05em; line-height: 1.02; margin: 1.25rem 0 1.25rem; }
 .article-head .lead { font-size: 1.2rem; }
 .article-head .meta { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
-.article-cover { width: 100%; border-radius: var(--r-xl); margin: 2.5rem 0 0; border: 1px solid var(--border); max-height: 560px; object-fit: cover; }
+.article-cover { width: 100%; border-radius: var(--r-xl); margin: 2.5rem 0 0; border: 1px solid var(--border); height: auto; aspect-ratio: 16/10; object-fit: cover; }
 .crumbs { display: flex; gap: .5rem; color: var(--muted); font: .78rem var(--mono); }
 .crumbs a:hover { color: var(--accent); }
 .article-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: clamp(2rem, 5vw, 5rem); margin-top: 3rem; }
@@ -407,6 +405,7 @@ aside .author-box { flex-direction: column; margin-top: 0; }
 .course-hero h1 { font-size: clamp(2.4rem, 5vw, 4rem); letter-spacing: -.055em; margin: 1rem 0; }
 .course-hero-grid { display: grid; grid-template-columns: 1.4fr .8fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
 .snapshot { padding: 1.6rem; border-radius: var(--r-lg); }
+.snapshot .course-top { margin: -1.05rem -1.05rem 1.4rem; }
 .snapshot dl { margin: 0; display: grid; }
 .snapshot dl div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: .85rem 0; }
 .snapshot dl div:last-child { border-bottom: none; }
@@ -450,6 +449,11 @@ aside .author-box { flex-direction: column; margin-top: 0; }
 .inbox { padding: .5rem; border-radius: var(--r-xl); box-shadow: var(--shadow); transform: rotate(1.2deg); }
 .inbox > * { padding-inline: 1.3rem; }
 .inbox-bar { display: flex; gap: .75rem; align-items: center; padding-block: 1.1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.inbox > .issue-cover { margin: 0 .5rem 1.2rem; padding: 0; }
+.article > .issue-cover { margin: 1.5rem 0 2.5rem; }
+.issue-cover { container-type: inline-size; }
+.issue-no { position: absolute; left: 5.5cqw; bottom: 5cqw; font: 700 15cqw/.8 var(--display); letter-spacing: -.05em; color: #f6f5ff; }
+.issue-no small { display: block; margin-bottom: 2.6cqw; font: 500 max(.68rem, 2.6cqw)/1 var(--mono); letter-spacing: .02em; color: #c8f560; }
 .inbox p { font-size: 1.05rem; color: var(--text-2); }
 .inbox .link-arrow { margin: 0 1.3rem 1.3rem; padding-inline: 0; }
 .issue-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--border); }

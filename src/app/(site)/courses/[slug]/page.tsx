@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { absolute, crumbsLd, pageMeta, personLd, shareImage } from "@/lib/seo";
+import { img } from "@/lib/img";
 import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { cache } from "react";
@@ -52,6 +53,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
             <CourseProgress course={c.slug} lessons={published.map((l) => l.slug)} />
           </div>
           <div className="card snapshot">
+            {c.coverImage && <div className="course-top"><img src={img(c.coverImage, 1000)} alt="" width={1600} height={1000} /></div>}
             <div className="eyebrow">Course snapshot</div>
             <dl>
               <div><dt>Modules</dt><dd>{c.modules.length}</dd></div>

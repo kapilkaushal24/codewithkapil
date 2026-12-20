@@ -5,14 +5,15 @@ import { cache } from "react";
 import { api, getSite } from "@/lib/api";
 import type { IssueDetail } from "@/lib/types";
 import { formatDate } from "@/lib/format";
-import { CtaCompact } from "@/components/Bits";
+import { NEWSLETTER_COVER } from "@/lib/covers";
+import { CtaCompact, IssueCover } from "@/components/Bits";
 
 const getIssue = cache((slug: string) => api<IssueDetail>(`/api/newsletter/${encodeURIComponent(slug)}`));
 
 export async function generateMetadata({ params }: PageProps<"/newsletter/[slug]">): Promise<Metadata> {
   const i = await getIssue((await params).slug);
   const { settings: s } = await getSite();
-  return pageMeta({ path: `/newsletter/${i.slug}`, title: i.subject, description: i.preview, article: i.publishedAt ? { published: i.publishedAt } : undefined, more: `An issue of ${s.newsletterName}, the weekly .NET, AI and cloud newsletter.` });
+  return pageMeta({ path: `/newsletter/${i.slug}`, title: i.subject, description: i.preview, image: NEWSLETTER_COVER, article: i.publishedAt ? { published: i.publishedAt } : undefined, more: `An issue of ${s.newsletterName}, the weekly .NET, AI and cloud newsletter.` });
 }
 
 export default async function Issue({ params }: PageProps<"/newsletter/[slug]">) {
@@ -22,6 +23,7 @@ export default async function Issue({ params }: PageProps<"/newsletter/[slug]">)
     <article className="container narrow article">
       <nav className="crumbs small"><Link href="/newsletter">{s.newsletterName}</Link><span>/</span><span>{formatDate(i.publishedAt)}</span></nav>
       <h1>{i.subject}</h1>
+      <IssueCover subject={i.subject} width={1600} eager />
       <div className="prose" dangerouslySetInnerHTML={{ __html: i.html }} />
       <CtaCompact title="Get the next issue in your inbox" text={`${s.newsletterSchedule}. Free.`} source={`issue-${i.slug}`} />
     </article>

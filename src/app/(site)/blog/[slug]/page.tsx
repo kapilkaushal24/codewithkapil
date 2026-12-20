@@ -56,7 +56,7 @@ export default async function Article({ params }: PageProps<"/blog/[slug]">) {
             {updated && <span>· Updated {formatDate(p.updatedAt)}</span>}
             <span>·</span><span>{p.readMinutes} min read</span>
           </div>
-          {p.coverImage && <img className="article-cover" src={img(p.coverImage, 1400)} alt="" fetchPriority="high" />}
+          {p.coverImage && <img className="article-cover" src={img(p.coverImage, 1400)} alt="" width={1600} height={1000} fetchPriority="high" />}
         </header>
 
         <div className="article-grid">

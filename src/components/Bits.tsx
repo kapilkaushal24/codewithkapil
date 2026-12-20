@@ -1,7 +1,8 @@
 import Link from "next/link";
-import type { CourseCard as Course, Faq, Freebie, PostCard as Post, Project, Settings, Testimonial, Tool } from "@/lib/types";
+import type { CourseCard as Course, Faq, Freebie, IssueSummary, PostCard as Post, Project, Settings, Testimonial, Tool } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 import { img } from "@/lib/img";
+import { NEWSLETTER_COVER, splitIssue } from "@/lib/covers";
 import { SubscribeForm } from "./SubscribeForm";
 
 /** Social links; only the ones filled in under Settings → Contact & social are shown. */
@@ -42,7 +43,7 @@ export function PostCard({ p }: { p: Post }) {
   return (
     <article className="card post-card">
       <Link href={`/blog/${p.slug}`} className="post-cover" tabIndex={-1} aria-hidden="true">
-        {p.coverImage ? <img src={img(p.coverImage, 800)} alt="" loading="lazy" /> : <span className="cover-fallback">{p.category?.name ?? "Article"}</span>}
+        {p.coverImage ? <img src={img(p.coverImage, 800)} alt="" width={1600} height={1000} loading="lazy" /> : <span className="cover-fallback">{p.category?.name ?? "Article"}</span>}
       </Link>
       <div className="post-body">
         <div className="meta">
@@ -65,7 +66,7 @@ export function CourseCard({ c }: { c: Course }) {
   return (
     <article className={`card course-card${soon ? " is-soon" : ""}`}>
       <div className="course-top">
-        {c.coverImage && <img src={img(c.coverImage, 800)} alt="" loading="lazy" />}
+        {c.coverImage && <img src={img(c.coverImage, 800)} alt="" width={1600} height={1000} loading="lazy" />}
         <div className="course-tags">
           {soon ? <span className="chip chip-soft">Coming soon</span>
             : c.isFree ? <span className="chip chip-green">Free</span>
@@ -83,6 +84,30 @@ export function CourseCard({ c }: { c: Course }) {
             <Link className="btn btn-sm btn-ghost" href={`/courses/${c.slug}`}>View course →</Link>
           </div>
         )}
+      </div>
+    </article>
+  );
+}
+
+/** The newsletter cover with the issue's own number on it. */
+export function IssueCover({ subject, width = 800, eager }: { subject: string; width?: number; eager?: boolean }) {
+  const { number } = splitIssue(subject);
+  return (
+    <div className="post-cover issue-cover">
+      <img src={img(NEWSLETTER_COVER, width)} alt="" width={1600} height={1000} loading={eager ? undefined : "lazy"} />
+      {number && <span className="issue-no" aria-hidden="true"><small>Issue</small>{number.padStart(2, "0")}</span>}
+    </div>
+  );
+}
+
+export function IssueCard({ i }: { i: IssueSummary }) {
+  return (
+    <article className="card post-card">
+      <IssueCover subject={i.subject} />
+      <div className="post-body">
+        <div className="meta"><span>{formatDate(i.publishedAt)}</span></div>
+        <h3><Link href={`/newsletter/${i.slug}`}>{splitIssue(i.subject).title}</Link></h3>
+        {i.preview && <p>{i.preview}</p>}
       </div>
     </article>
   );
