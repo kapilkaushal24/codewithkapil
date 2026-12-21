@@ -49,8 +49,8 @@ const faqs = (page: string, extra = "", params: unknown[] = []) =>
   sql(`select * from faqs where page = $1 ${extra} order by "sortOrder"`, [page, ...params]);
 
 /** Visitors only ever see published lessons; a module with none is left out. Admins see everything, drafts marked. */
-const visibleModules = (c: { modules: Row[] }, admin: boolean) =>
-  c.modules.map((m) => ({ ...m, lessons: (m.lessons as Row[]).filter((l) => l.isPublished || admin) })).filter((m) => admin || m.lessons.length > 0);
+const visibleModules = <M extends { lessons: Row[] }>(c: { modules: M[] }, admin: boolean): M[] =>
+  c.modules.map((m) => ({ ...m, lessons: m.lessons.filter((l) => l.isPublished || admin) })).filter((m) => admin || m.lessons.length > 0);
 
 async function loadCourse(slug: string) {
   const c = await one<Row>(`select * from courses where slug = $1`, [slug]);
