@@ -5,7 +5,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { api, getSite } from "@/lib/api";
 import type { LessonPayload } from "@/lib/types";
-import { CourseProgress, LessonFinish, LessonLink, PlaceKeeper, QuickCheck } from "@/components/Progress";
+import { CourseProgress, LessonFinish, LessonGate, LessonLink, PlaceKeeper, QuickCheck } from "@/components/Progress";
 
 const getLesson = cache((course: string, lesson: string) =>
   api<LessonPayload>(`/api/courses/${encodeURIComponent(course)}/lessons/${encodeURIComponent(lesson)}`));
@@ -24,7 +24,10 @@ export default async function LessonPage({ params }: PageProps<"/courses/[slug]/
   const [{ settings: s }, { course: c, lesson: l, prev, next, upcoming, isAdmin }] = await Promise.all([getSite(), getLesson(slug, lesson)]);
   const all = c.modules.flatMap((m) => m.lessons);
   const number = all.findIndex((x) => x.id === l.id) + 1;
-  const published = all.filter((x) => x.isPublished).map((x) => x.slug);
+  const live = all.filter((x) => x.isPublished);
+  const published = live.map((x) => x.slug);
+  // Lessons open in order: each published lesson waits for the published lesson before it
+  const before = (id: number) => { const i = live.findIndex((x) => x.id === id); return i > 0 ? { slug: live[i - 1].slug, title: live[i - 1].title, number: all.indexOf(live[i - 1]) + 1 } : null; };
   const steps = [...l.toc.filter((t) => t.level === 2), ...(l.quiz.length ? [{ level: 2, id: "quick-check", text: "Quick check" }] : [])];
   const isFile = /\.(mp4|webm)$/i.test(l.videoUrl ?? "");
 
@@ -37,7 +40,8 @@ export default async function LessonPage({ params }: PageProps<"/courses/[slug]/
           <ol>
             {m.lessons.map((x) => (
               <li key={x.id} className={x.id === l.id ? "current" : undefined}>
-                {x.isPublished || isAdmin ? <LessonLink course={c.slug} lesson={x.slug} title={x.title} current={x.id === l.id} /> : <span className="muted">{x.title} · soon</span>}
+                {x.isPublished ? <LessonLink course={c.slug} lesson={x.slug} title={x.title} current={x.id === l.id} after={isAdmin ? null : before(x.id)} />
+                  : <span className="lesson-soon">{x.id === l.id ? <span>{x.title}</span> : <Link href={`/courses/${c.slug}/${x.slug}`}>{x.title}</Link>}<span className="soon-tag">Draft</span></span>}
               </li>
             ))}
           </ol>
@@ -61,8 +65,10 @@ export default async function LessonPage({ params }: PageProps<"/courses/[slug]/
       <article className="lesson-main">
         <nav className="crumbs small lesson-crumbs" aria-label="Breadcrumb"><Link href={`/courses/${c.slug}`}>← {c.title}</Link></nav>
         <div className="eyebrow">Lesson {number} of {all.length}{l.durationMinutes > 0 ? ` · ${l.durationMinutes} min` : ""}</div>
+        {!all.find((x) => x.id === l.id)?.isPublished && <div className="chip chip-soft">Draft — only visible to you</div>}
         <h1>{l.title}</h1>
         {l.summary && <p className="lead">{l.summary}</p>}
+        <LessonGate course={c.slug} after={isAdmin ? null : before(l.id)} isAdmin={isAdmin}>
         <PlaceKeeper key={l.slug} course={c.slug} courseTitle={c.title} lesson={l.slug} title={l.title} />
 
         <div className="lesson-menus">
@@ -86,8 +92,9 @@ export default async function LessonPage({ params }: PageProps<"/courses/[slug]/
           <p><a className="btn btn-ghost" href={l.videoUrl} target="_blank" rel="noopener">▶ Watch the video</a></p>
         ) : null}
         <div className="prose" id="article-body" dangerouslySetInnerHTML={{ __html: l.html }} />
-        <QuickCheck key={`qc-${l.id}`} items={l.quiz} />
-        <LessonFinish course={c.slug} lesson={l.slug} number={number} next={next} upcoming={upcoming} newsletter={s.navNewsletter} />
+        <QuickCheck key={`qc-${l.id}`} items={l.quiz} course={c.slug} lesson={l.slug} />
+        <LessonFinish course={c.slug} lesson={l.slug} number={number} next={next} upcoming={upcoming} newsletter={s.navNewsletter} hasQuiz={l.quiz.length > 0} />
+        </LessonGate>
         <p className="muted small stuck">Stuck on something? <Link href={`/contact?subject=${encodeURIComponent(`Question about lesson ${number}: ${l.title}`)}`}>Ask me about this lesson</Link></p>
         {prev && <nav className="prev-next" aria-label="Previous lesson"><Link className="card" href={`/courses/${c.slug}/${prev.slug}`}><span className="muted small">← Previous</span><strong>{prev.title}</strong></Link></nav>}
       </article>

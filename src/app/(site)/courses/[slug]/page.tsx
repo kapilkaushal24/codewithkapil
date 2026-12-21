@@ -22,7 +22,9 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
   const [{ settings: s }, c] = await Promise.all([getSite(), getCourse(slug)]);
   const all = c.modules.flatMap((m) => m.lessons);
   const published = all.filter((l) => l.isPublished);
-  const upcoming = all.find((l) => !l.isPublished);
+  // Visitors only receive published lessons; unpublished ones reach this page only for a signed-in admin
+  const upcoming = c.moreComing ? all.find((l) => !l.isPublished)?.title ?? "" : null;
+  const before = (id: number) => { const i = published.findIndex((x) => x.id === id); return i > 0 ? { slug: published[i - 1].slug, title: published[i - 1].title } : null; };
   const minutes = published.reduce((t, l) => t + l.durationMinutes, 0);
 
   return (
@@ -46,7 +48,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
             <h1>{c.title}</h1>
             <p className="lead">{c.summary}</p>
             <div className="hero-cta">
-              <ContinueButton course={c.slug} lessons={published.map((l) => ({ slug: l.slug, title: l.title, minutes: l.durationMinutes }))} upcoming={upcoming?.title} />
+              <ContinueButton course={c.slug} lessons={published.map((l) => ({ slug: l.slug, title: l.title, minutes: l.durationMinutes }))} upcoming={upcoming} />
               {!c.isFree && c.enrollUrl && <a className="btn btn-primary btn-lg" href={c.enrollUrl} target="_blank" rel="noopener">Enrol {c.price}</a>}
               {c.sourceCodeUrl && <a className="btn btn-ghost btn-lg" href={c.sourceCodeUrl} target="_blank" rel="noopener">Source code</a>}
             </div>
@@ -79,17 +81,17 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
                     <summary>
                       <span className="num">{String(i + 1).padStart(2, "0")}</span>
                       <span><strong>{m.title}</strong>{m.description && <><br /><span className="muted small">{m.description}</span></>}</span>
-                      <span className="muted small">{m.lessons.some((l) => l.isPublished) ? `${m.lessons.filter((l) => l.isPublished).length} of ${m.lessons.length} out` : "Planned"}</span>
+                      <span className="muted small">{(() => { const n = m.lessons.filter((l) => l.isPublished).length, d = m.lessons.length - n; return `${n} ${n === 1 ? "lesson" : "lessons"}${d ? ` · ${d} draft${d === 1 ? "" : "s"} only you see` : ""}`; })()}</span>
                     </summary>
                     <ol>
                       {m.lessons.map((l) => (
                         <li key={l.id}>
                           {l.isPublished ? (
                             <>
-                              <span className="lesson-row"><LessonLink course={c.slug} lesson={l.slug} title={l.title} />{l.summary && <span className="muted small">{l.summary}</span>}</span>
+                              <span className="lesson-row"><LessonLink course={c.slug} lesson={l.slug} title={l.title} after={before(l.id)} />{l.summary && <span className="muted small">{l.summary}</span>}</span>
                               {l.durationMinutes > 0 && <span className="muted small">{l.durationMinutes} min</span>}
                             </>
-                          ) : <><span className="muted">{l.title}</span>{l.id === upcoming?.id ? <span className="chip chip-green">Next up</span> : <span className="muted small">Planned</span>}</>}
+                          ) : <><span className="lesson-soon"><Link href={`/courses/${c.slug}/${l.slug}`}>{l.title}</Link></span><span className="soon-tag">Draft · only you see this</span></>}
                         </li>
                       ))}
                     </ol>

@@ -75,7 +75,7 @@ export interface CourseDetail {
   id: number; title: string; slug: string; summary: string | null; coverImage: string | null;
   status: CourseCard["status"]; level: string; isFree: boolean; price: string | null; enrollUrl: string | null;
   hours: number; sourceCodeUrl: string | null; techTag: string | null; descriptionHtml: string | null;
-  outcomes: string[]; prerequisites: string[]; modules: ModuleRef[]; faqs: Faq[]; testimonials: Testimonial[]; others: CourseCard[];
+  outcomes: string[]; prerequisites: string[]; moreComing: boolean; modules: ModuleRef[]; faqs: Faq[]; testimonials: Testimonial[]; others: CourseCard[];
 }
 
 export interface QuickCheckItem { question: string; options: string[]; correct: number; explain: string }

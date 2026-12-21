@@ -23,7 +23,7 @@ const postCard = (p: Row) => ({
 
 const COURSE_SELECT = `select c.*, (select count(*)::int from lessons l join modules m on m.id = l."moduleId"
   where m."courseId" = c.id and l."isPublished") as "lessonCount",
-  (select count(*)::int from lessons l join modules m on m.id = l."moduleId" where m."courseId" = c.id) as "plannedLessons" from courses c`;
+  (select count(*)::int from lessons l join modules m on m.id = l."moduleId" where m."courseId" = c.id and l."isPublished") as "plannedLessons" from courses c`;
 const courseCard = (c: Row) => ({
   id: c.id, title: c.title, slug: c.slug, summary: c.summary, coverImage: courseCover(c.slug, c.coverImage), status: c.status, level: c.level,
   isFree: c.isFree, price: c.price, techTag: c.techTag, hours: c.hours, lessons: c.lessonCount, plannedLessons: c.plannedLessons,
@@ -47,6 +47,10 @@ const freebieDto = (f: Row) => ({ id: f.id, featured: f.isFeatured, title: f.tit
 const toolDto = (t: Row) => ({ id: t.id, name: t.name, description: t.description, url: t.url, category: t.category, icon: t.icon });
 const faqs = (page: string, extra = "", params: unknown[] = []) =>
   sql(`select * from faqs where page = $1 ${extra} order by "sortOrder"`, [page, ...params]);
+
+/** Visitors only ever see published lessons; a module with none is left out. Admins see everything, drafts marked. */
+const visibleModules = (c: { modules: Row[] }, admin: boolean) =>
+  c.modules.map((m) => ({ ...m, lessons: (m.lessons as Row[]).filter((l) => l.isPublished || admin) })).filter((m) => admin || m.lessons.length > 0);
 
 async function loadCourse(slug: string) {
   const c = await one<Row>(`select * from courses where slug = $1`, [slug]);
@@ -129,7 +133,7 @@ export const publicRoutes: Route[] = [
     let series: Row[] = [];
     let prev: Row | null = null, next: Row | null = null;
     if (post.series?.trim()) {
-      series = await sql<Row>(`select id, title, slug from posts where "isPublished" and series = $1 order by "publishedAt"`, [post.series]);
+      series = await sql<Row>(`select id, title, slug from posts where "isPublished" and "publishedAt" <= now() and series = $1 order by "publishedAt"`, [post.series]);
       const i = series.findIndex((p) => p.id === post.id);
       prev = i > 0 ? series[i - 1] : null;
       next = i >= 0 && i < series.length - 1 ? series[i + 1] : null;
@@ -170,7 +174,7 @@ export const publicRoutes: Route[] = [
     const start = posts.filter((p) => p.isFeatured || p.isPopular).slice(0, 3);
     const tags = new Map<string, number>();
     for (const p of posts) for (const t of csv(p.tags)) tags.set(t, (tags.get(t) ?? 0) + 1);
-    const others = await sql<Row>(`select c.name, c.slug, c.color, (select count(*)::int from posts p where p."categoryId" = c.id and p."isPublished") as count
+    const others = await sql<Row>(`select c.name, c.slug, c.color, (select count(*)::int from posts p where p."categoryId" = c.id and ${PUBLISHED}) as count
       from categories c where c.id <> $1 order by c."sortOrder"`, [c.id]);
     return {
       category: catDto(c), count: posts.length,
@@ -184,9 +188,9 @@ export const publicRoutes: Route[] = [
 
   ["GET", "/api/categories", {}, async () => {
     const categories = await sql<Row>(`select c.id, c.name, c.slug, c.description, c.color,
-      (select count(*)::int from posts p where p."categoryId" = c.id and p."isPublished") as count from categories c order by c."sortOrder"`);
+      (select count(*)::int from posts p where p."categoryId" = c.id and ${PUBLISHED}) as count from categories c order by c."sortOrder"`);
     const counts = new Map<string, { name: string; count: number }>();
-    for (const r of await sql<Row>(`select tags from posts where "isPublished" and tags is not null`)) {
+    for (const r of await sql<Row>(`select tags from posts p where ${PUBLISHED} and tags is not null`)) {
       for (const t of csv(r.tags)) {
         const k = t.toLowerCase();
         const e = counts.get(k) ?? { name: t, count: 0 };
@@ -227,7 +231,8 @@ export const publicRoutes: Route[] = [
       price: c.price, enrollUrl: c.enrollUrl, hours: c.hours, sourceCodeUrl: c.sourceCodeUrl, techTag: c.techTag,
       descriptionHtml: c.description?.trim() ? markdownHtml(c.description) : null,
       outcomes: lines(c.outcomes), prerequisites: lines(c.prerequisites),
-      modules: c.modules.map((m) => ({
+      moreComing: c.modules.some((m) => m.lessons.some((l) => !l.isPublished)),
+      modules: visibleModules(c, !!session).map((m) => ({
         id: m.id, title: m.title, description: m.description,
         lessons: m.lessons.map((l) => ({ id: l.id, title: l.title, slug: l.slug, summary: l.summary, durationMinutes: l.durationMinutes, isPublished: l.isPublished })),
       })),
@@ -250,14 +255,14 @@ export const publicRoutes: Route[] = [
     return {
       course: {
         title: c.title, slug: c.slug, summary: c.summary, coverImage: courseCover(c.slug, c.coverImage),
-        modules: c.modules.map((m) => ({
+        modules: visibleModules(c, admin).map((m) => ({
           id: m.id, title: m.title,
           lessons: m.lessons.map((x) => ({ id: x.id, title: x.title, slug: x.slug, isPublished: x.isPublished, durationMinutes: x.durationMinutes })),
         })),
       },
       lesson: { id: l.id, title: l.title, slug: l.slug, summary: l.summary, videoUrl: l.videoUrl, durationMinutes: l.durationMinutes, html, toc, quiz: quickCheck(l.quiz), embedUrl: embedUrl(l.videoUrl) },
       index: idx, total: all.length, publishedTotal: all.filter((x) => x.isPublished).length,
-      prev: link(all[idx - 1]), next: link(all[idx + 1]), upcoming: upcoming?.title ?? null, isAdmin: admin,
+      prev: link(all[idx - 1]), next: link(all[idx + 1]), upcoming: upcoming ? (admin ? upcoming.title : "") : null, isAdmin: admin,
     };
   }],
 

@@ -156,7 +156,7 @@ export const ENTITIES: EntityDef[] = [
       area("summary", "Summary", { nullable: true, default: null }),
       md("content", "Content"),
       opt("videoUrl", "Video URL", { help: "YouTube or Vimeo link, or an .mp4 file. Shown above the lesson text." }),
-      area("quiz", "Quick check questions", { nullable: true, default: null, help: "Shown at the end of the lesson. Start a question with Q:, each answer with -, the right answer with *, and the explanation with >. Leave empty for no questions." }),
+      area("quiz", "Quick check questions", { nullable: true, default: null, help: "Shown at the end of the lesson; learners must get every answer right before they can finish it. Start a question with Q:, each answer with -, the right answer with *, and the explanation with >. Pasting from a course draft also works (1. **Question**, - A. answer ✅, *explanation*). Leave empty for no questions." }),
       int("durationMinutes", "Minutes"),
       bool("isPublished", "Published", false, { list: true }),
       sort,

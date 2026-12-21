@@ -17,17 +17,34 @@ export function slugify(text: string) {
 
 export const lines = (s?: string | null) => (s ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
 export const csv = (s?: string | null) => (s ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-/** A lesson's quick check: "Q:" starts a question, "-" an answer, "*" the right answer, ">" the explanation. */
+/**
+ * A lesson's quick check. Two ways of writing it both work:
+ * - the admin way: "Q:" starts a question, "-" an answer, "* " the right answer, ">" the explanation;
+ * - the course-draft way: "1. **Question?**", answers "- A. text" with ✅ after the right one,
+ *   and the explanation as an italic line "*Like a menu...*".
+ */
 export function quickCheck(s?: string | null) {
   const items: { question: string; options: string[]; correct: number; explain: string }[] = [];
+  const RIGHT = /\s*(✅|✔️?|☑️?|\(correct\))\s*$/iu;
+  const clean = (x: string) => x.replace(/^\*\*(.*)\*\*$/, "$1").replace(/^[A-Ha-h][.)]\s+/, "").trim();
   for (const line of lines(s)) {
     const item = items[items.length - 1];
-    const text = line.slice(1).trim();
-    if (/^q:/i.test(line)) items.push({ question: line.slice(2).trim(), options: [], correct: -1, explain: "" });
-    else if (!item) continue;
-    else if (line[0] === "*") { item.correct = item.options.length; item.options.push(text); }
-    else if (line[0] === "-") item.options.push(text);
-    else if (line[0] === ">") item.explain = `${item.explain} ${text}`.trim();
+    if (/^#/.test(line)) continue;
+    const q = /^(?:q:|q\d+[.:)]|\d+[.)])\s*(.+)$/i.exec(line);
+    if (q) {
+      items.push({ question: clean(q[1]), options: [], correct: -1, explain: "" });
+      continue;
+    }
+    if (!item) continue;
+    if (/^[*_](?![*_\s]).*[*_]$/.test(line) && line.length > 2) { item.explain = `${item.explain} ${line.slice(1, -1).trim()}`.trim(); continue; }
+    if (line[0] === ">") { item.explain = `${item.explain} ${line.slice(1).trim()}`.trim(); continue; }
+    const opt = /^([-*+•])\s+(.+)$/.exec(line);
+    if (!opt) continue;
+    let text = opt[2].trim();
+    const right = opt[1] === "*" || RIGHT.test(text);
+    text = clean(text.replace(RIGHT, ""));
+    if (right) item.correct = item.options.length;
+    item.options.push(text);
   }
   return items.filter((q) => q.question && q.options.length > 1 && q.correct >= 0);
 }

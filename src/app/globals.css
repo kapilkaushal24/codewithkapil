@@ -1046,3 +1046,18 @@ button:disabled { opacity: .6; cursor: progress; }
   .quiz .chip, [role=tablist] .chip { min-height: 40px; padding-inline: .85rem; }
 }
 @media (hover: none) { .copy-btn { opacity: 1; min-height: 36px; padding: .5rem .8rem; font-size: .75rem; } }
+
+/* ── Course lessons open one at a time ── */
+.lesson-locked, .lesson-soon { display: inline-flex; gap: .65rem; align-items: center; color: var(--faint); cursor: not-allowed; }
+.lesson-locked .lock { flex-shrink: 0; margin-top: .15em; }
+.lesson-soon { flex-wrap: wrap; row-gap: .2rem; }
+.lesson-soon > span:first-child::before { content: ""; display: inline-block; width: 16px; height: 16px; margin-right: .65rem; vertical-align: -3px; border-radius: 50%; border: 1.5px dashed var(--border-strong); }
+.lesson-soon a { cursor: pointer; }
+.soon-tag { font: 500 .66rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: .15rem .5rem; white-space: nowrap; }
+.lesson-gate { display: grid; justify-items: start; gap: .6rem; padding: clamp(1.4rem, 4vw, 2.2rem); margin: 1.5rem 0 3rem; }
+.lesson-gate h2 { margin: .2rem 0 0; font-size: 1.5rem; letter-spacing: -.03em; }
+.lesson-gate p { margin: 0 0 .6rem; max-width: 52ch; }
+.gate-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.gate-icon .lock { width: 20px; height: 20px; }
+.lesson-finish.is-waiting { border-style: dashed; }
+.quiz-option code, .qc legend code, .qc-note code { font: .88em var(--mono); padding: .05em .35em; border-radius: 6px; background: var(--surface-2); }
