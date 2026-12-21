@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { absolute, crumbsLd, pageMeta, personLd, shareImage } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { cache } from "react";
 import { api, getSite } from "@/lib/api";
@@ -19,8 +20,15 @@ export async function generateMetadata({ params }: PageProps<"/newsletter/[slug]
 export default async function Issue({ params }: PageProps<"/newsletter/[slug]">) {
   const { slug } = await params;
   const [{ settings: s }, i] = await Promise.all([getSite(), getIssue(slug)]);
+  const url = absolute(s, `/newsletter/${i.slug}`);
+  const ld = {
+    "@type": "BlogPosting", headline: i.subject, description: i.preview || undefined, inLanguage: "en", url, mainEntityOfPage: url,
+    datePublished: i.publishedAt || undefined, image: [absolute(s, shareImage(NEWSLETTER_COVER))],
+    author: personLd(s), publisher: { "@id": absolute(s, "/about#person") }, isPartOf: { "@id": absolute(s, "/#website") },
+  };
   return (
     <article className="container narrow article">
+      <JsonLd items={[ld, crumbsLd(s, [[s.newsletterName, "/newsletter"], [i.subject, `/newsletter/${i.slug}`]])]} />
       <nav className="crumbs small"><Link href="/newsletter">{s.newsletterName}</Link><span>/</span><span>{formatDate(i.publishedAt)}</span></nav>
       <h1>{i.subject}</h1>
       <IssueCover subject={i.subject} width={1600} eager />

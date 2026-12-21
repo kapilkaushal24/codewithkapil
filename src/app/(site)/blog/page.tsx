@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { collectionLd, crumbsLd, pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
+import { permanentRedirect } from "next/navigation";
 import { Fragment } from "react";
 import { api, getSite } from "@/lib/api";
 import type { PostList } from "@/lib/types";
@@ -35,6 +37,8 @@ export async function generateMetadata({ searchParams }: PageProps<"/blog">): Pr
 
 export default async function Blog({ searchParams }: PageProps<"/blog">) {
   const sp = (await searchParams) as Search;
+  // Each topic has its own hub page, which lists every article in it: send old filter links there (301), so search engines see one address.
+  if (sp.category && !sp.tag && !sp.q && /^[a-z0-9-]+$/.test(sp.category)) permanentRedirect(`/topics/${sp.category}`);
   const [{ settings: s }, data] = await Promise.all([getSite(), load(sp)]);
   const current = data.current;
   const pageUrl = (page: number) => {
@@ -43,8 +47,15 @@ export default async function Blog({ searchParams }: PageProps<"/blog">) {
     return "/blog" + (qs ? `?${qs}` : "");
   };
 
+  const listed = !(sp.tag || sp.q || current); // filtered views are kept out of search results, so they get no markup
+  const listPath = data.page > 1 ? `/blog?page=${data.page}` : "/blog";
+
   return (
     <>
+      {listed && <JsonLd items={[
+        collectionLd(s, listPath, `${s.siteName} blog`, s.blogIntro, data.items.map((p) => ({ title: p.title, path: `/blog/${p.slug}` }))),
+        crumbsLd(s, [["Blog", "/blog"]]),
+      ]} />}
       <section className="page-head container">
         <div className="eyebrow">{plural(data.total, "article")}</div>
         {current ? <h1>{current.name}</h1> : <h1>The <span className="serif">blog</span></h1>}
@@ -57,7 +68,7 @@ export default async function Blog({ searchParams }: PageProps<"/blog">) {
         <div className="filter-row">
           <Link className={`chip ${current ? "chip-soft" : "chip-active"}`} href="/blog">All</Link>
           {data.categories.map((c) => (
-            <Link key={c.id} className={`chip ${current?.id === c.id ? "chip-active" : "chip-soft"}`} href={`/blog?category=${c.slug}`}>{c.name}</Link>
+            <Link key={c.id} className={`chip ${current?.id === c.id ? "chip-active" : "chip-soft"}`} href={`/topics/${c.slug}`}>{c.name}</Link>
           ))}
         </div>
         {(sp.tag || sp.q) && (

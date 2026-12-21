@@ -48,7 +48,7 @@ export function PostCard({ p }: { p: Post }) {
       <div className="post-body">
         <div className="meta">
           {p.category && (
-            <Link className="chip" style={{ "--chip": p.category.color } as React.CSSProperties} href={`/blog?category=${p.category.slug}`}>{p.category.name}</Link>
+            <Link className="chip" style={{ "--chip": p.category.color } as React.CSSProperties} href={`/topics/${p.category.slug}`}>{p.category.name}</Link>
           )}
           <span>{formatDate(p.publishedAt)}</span>
           <span>·</span>

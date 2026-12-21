@@ -295,7 +295,7 @@ export const publicRoutes: Route[] = [
       html: markdownHtml(s.aboutContent as string), stats: await fillStats(s.homeStats),
       topics: csv(s.aboutTopics as string).map((t) => {
         const cat = cats.find((c) => c.name.toLowerCase() === t.toLowerCase());
-        return { name: t, url: cat ? `/blog?category=${cat.slug}` : `/blog?q=${encodeURIComponent(t)}` };
+        return { name: t, url: cat ? `/topics/${cat.slug}` : `/blog?q=${encodeURIComponent(t)}` };
       }),
       faqs: (await faqs("About")).map(faqDto),
     };

@@ -23,7 +23,7 @@ export const absolute = (s: Settings, path: string) => new URL(path, siteBase(s.
 export const shareImage = (src: string) => img(src, 1200, { height: 630, format: "jpg" });
 
 const TITLE_MAX = 60;
-const DESCRIPTION = { min: 70, max: 160 };
+const DESCRIPTION = { min: 100, max: 160 };
 
 /** Search engines cut descriptions at about 160 characters, so end on a whole sentence or word before that. */
 function describe(text: string, more: string) {
@@ -90,5 +90,17 @@ export function crumbsLd(s: Settings, trail: [name: string, path: string][]) {
   return {
     "@type": "BreadcrumbList",
     itemListElement: [["Home", "/"] as [string, string], ...trail].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: absolute(s, path) })),
+  };
+}
+
+/** A page that lists other pages (the blog, a topic hub): its name and the pages it lists, in order. */
+export function collectionLd(s: Settings, path: string, name: string, description: string | null | undefined, items: { title: string; path: string }[]) {
+  return {
+    "@type": "CollectionPage", "@id": absolute(s, path), url: absolute(s, path), name, description: description || undefined, inLanguage: "en",
+    isPartOf: { "@id": absolute(s, "/#website") },
+    mainEntity: {
+      "@type": "ItemList", numberOfItems: items.length,
+      itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.title, url: absolute(s, x.path) })),
+    },
   };
 }

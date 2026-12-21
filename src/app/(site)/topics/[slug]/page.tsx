@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { crumbsLd, pageMeta } from "@/lib/seo";
+import { collectionLd, crumbsLd, pageMeta } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { api, getSite } from "@/lib/api";
@@ -30,7 +30,11 @@ export default async function Topic({ params }: PageProps<"/topics/[slug]">) {
   const rest = d.posts.filter((p) => !startSlugs.has(p.slug));
   return (
     <>
-      <JsonLd items={[crumbsLd(s, [["Topics", "/categories"], [c.name, `/topics/${c.slug}`]])]} />
+      <JsonLd items={[
+        crumbsLd(s, [["Topics", "/categories"], [c.name, `/topics/${c.slug}`]]),
+        collectionLd(s, `/topics/${c.slug}`, `${c.name} guides and articles`, c.description, [
+          ...d.start, ...rest].map((p) => ({ title: p.title, path: `/blog/${p.slug}` })).concat(d.courses.map((x) => ({ title: x.title, path: `/courses/${x.slug}` })))),
+      ]} />
       <section className="page-head container topic-head" style={{ "--chip": c.color } as React.CSSProperties}>
         <div className="eyebrow"><span className="cat-dot" /> Topic hub · {plural(d.count, "article")}{d.courses.length ? ` · ${plural(d.courses.length, "course")}` : ""}{d.series.length ? ` · ${d.series.length} series` : ""}</div>
         <h1>{c.name} <span className="serif">guides</span></h1>
