@@ -1028,3 +1028,21 @@ button:disabled { opacity: .6; cursor: progress; }
 .download-ready { display: grid; justify-items: center; gap: 1rem; }
 .download-ready p { margin: 0; max-width: 34ch; text-wrap: balance; }
 @media (max-width: 640px) { .page-head h1, .about-hero h1 { letter-spacing: -.045em; } }
+
+/* ── Phones: forms stack so typed text always has room ── */
+@media (max-width: 560px) {
+  .subscribe-form { flex-direction: column; gap: .4rem; padding: .4rem; border-radius: 20px; }
+  .subscribe-form input[type=email] { padding: .9rem 1rem; border-radius: 14px; font-size: 16px; }
+  .subscribe-form .btn { width: 100%; justify-content: center; padding: .95rem 1.2rem; border-radius: 14px; white-space: normal; }
+  .blog-search { flex-direction: column; }
+  .blog-search .btn { width: 100%; justify-content: center; }
+  input, textarea, select { font-size: 16px; }
+  .site-header.scrolled .header-row { background: color-mix(in srgb, var(--bg) 97%, transparent); }
+  .freebie-cta, .freebie-cta.is-compact, .cta-band, .cta-band.compact, .inline-cta, .side-sub, .lesson-finish { padding: 1.3rem 1rem; }
+  .cta-band.compact { grid-template-columns: minmax(0, 1fr); }
+  .subscribe-form input[type=email] { padding-inline: .9rem; }
+  /* thumb-sized buttons */
+  .btn-sm { min-height: 44px; padding-inline: 1rem; }
+  .quiz .chip, [role=tablist] .chip { min-height: 40px; padding-inline: .85rem; }
+}
+@media (hover: none) { .copy-btn { opacity: 1; min-height: 36px; padding: .5rem .8rem; font-size: .75rem; } }
