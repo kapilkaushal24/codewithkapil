@@ -1,13 +1,13 @@
 import "server-only";
 import { splitIssue } from "@/lib/covers";
-import type { EmailImage } from "./email-images";
+type EmailImage = "logo.png" | "newsletter.jpg" | "kapil.jpg";
 import type { Settings } from "./site";
 import { escapeHtml } from "./util";
 
 /*
  * The one layout every email uses: dark header with the logo, art and title, a light reading card, a dark footer.
  * Email apps ignore most modern CSS, so this is tables with inline styles, and the pictures are JPG/PNG (SVG and WebP
- * don't show in every inbox) sent inside the email, see email-images.ts.
+ * don't show in every inbox) loaded from the website's /images/email folder.
  */
 export interface EmailContent {
   /** Site root, without a trailing slash. Links and pictures in emails need full addresses. */
@@ -29,10 +29,9 @@ export interface EmailContent {
   signed?: boolean;
 }
 
-export interface Email { subject: string; html: string; text: string; images: EmailImage[] }
+export interface Email { subject: string; html: string; text: string }
 
 /** Address of a picture that travels inside the email. */
-export const imageId = (name: EmailImage) => `${name}@codewithkapil`;
 
 const SANS = `'Bricolage Grotesque','Segoe UI',Roboto,Helvetica,Arial,sans-serif`;
 const MONO = `'Geist Mono',Consolas,Menlo,'Courier New',monospace`;
@@ -82,6 +81,9 @@ function toText(html: string) {
 
 export function renderEmail(s: Settings, subject: string, c: EmailContent): Email {
   const root = c.root.replace(/\/+$/, "");
+  // Pictures load from the website. Pictures sent inside the email showed as broken images plus attachments in the Gmail app.
+  // ?v= changes the address, so inboxes that remembered an old failed load fetch them fresh.
+  const pic = (name: EmailImage) => `${root}/images/email/${name}?v=3`;
   const accent = hex(s.accentColor, "#7b61ff"), lime = hex(s.accentColor2, "#c8f560");
   const name = escapeHtml(s.siteName);
   const author = escapeHtml(String(s.authorName || s.siteName));
@@ -98,7 +100,7 @@ export function renderEmail(s: Settings, subject: string, c: EmailContent): Emai
   const note = c.note ? `<p style="margin:0;font-size:13px;line-height:1.6;color:${MUTED}">${c.note}</p>` : "";
   const signature = c.signed ? `
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px;border-top:1px solid ${LINE};width:100%"><tr>
-        <td width="52" style="padding:20px 14px 0 0"><img src="cid:${imageId("kapil.jpg")}" width="52" height="52" alt="" style="display:block;border-radius:50%;border:0"></td>
+        <td width="52" style="padding:20px 14px 0 0"><img src="${pic("kapil.jpg")}" width="52" height="52" alt="" style="display:block;border-radius:50%;border:0"></td>
         <td style="padding-top:20px;font:14px/1.45 ${SANS};color:${MUTED}"><strong style="font-size:16px;color:${INK}">${author}</strong>${s.authorTitle ? `<br>${escapeHtml(String(s.authorTitle))}` : ""}</td>
       </tr></table>` : "";
 
@@ -111,11 +113,11 @@ export function renderEmail(s: Settings, subject: string, c: EmailContent): Emai
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="${NIGHT}" style="width:100%;max-width:600px;background:${NIGHT};border-radius:20px;overflow:hidden">
   <tr><td class="px" bgcolor="${NIGHT}" style="background:${NIGHT};padding:22px 36px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td><a href="${root}" style="text-decoration:none"><img src="cid:${imageId("logo.png")}" width="36" height="36" alt="" style="display:inline-block;vertical-align:middle;border:0"><span style="padding-left:10px;font:700 17px/36px ${SANS};color:#ffffff;vertical-align:middle">${name}</span></a></td>
+      <td><a href="${root}" style="text-decoration:none"><img src="${pic("logo.png")}" width="36" height="36" alt="" style="display:inline-block;vertical-align:middle;border:0"><span style="padding-left:10px;font:700 17px/36px ${SANS};color:#ffffff;vertical-align:middle">${name}</span></a></td>
       <td class="tag" align="right" style="font:12px/1.4 ${MONO};color:#8d88a6">${tagline}</td>
     </tr></table>
   </td></tr>${c.art ? `
-  <tr><td bgcolor="${NIGHT}" style="background:${NIGHT}"><img src="cid:${imageId("newsletter.jpg")}" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>` : ""}
+  <tr><td bgcolor="${NIGHT}" style="background:${NIGHT}"><img src="${pic("newsletter.jpg")}" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>` : ""}
   <tr><td class="px" bgcolor="${NIGHT}" style="background:${NIGHT};padding:${c.art ? "14px" : "18px"} 36px 34px">
     <span style="display:inline-block;padding:5px 12px;border-radius:999px;background:${lime};font:700 11px/1.5 ${MONO};letter-spacing:.06em;text-transform:uppercase;color:#0b0b10">${escapeHtml(c.eyebrow)}</span>
     <h1 class="title" style="margin:14px 0 0;font:700 30px/1.18 ${SANS};letter-spacing:-.02em;color:#ffffff">${escapeHtml(c.title)}</h1>
@@ -134,8 +136,7 @@ export function renderEmail(s: Settings, subject: string, c: EmailContent): Emai
 
   const text = [c.title, toText(c.body), c.button && `${c.button.text}:\n${c.button.url}`, c.note && toText(c.note), "--", c.footer && toText(c.footer), `${s.siteName}: ${root}`]
     .filter(Boolean).join("\n\n");
-  const images: EmailImage[] = ["logo.png", ...(c.art ? ["newsletter.jpg" as const] : []), ...(c.signed ? ["kapil.jpg" as const] : [])];
-  return { subject, html, text, images };
+  return { subject, html, text };
 }
 
 // ── The emails the site sends ──
@@ -153,15 +154,39 @@ export function confirmEmail(s: Settings, root: string, url: string, download?: 
   });
 }
 
+/**
+ * The opening of an issue: the blocks before its first heading, up to about 130 words.
+ * The email carries only this; the full issue is read on the website.
+ */
+export function issueTeaser(bodyHtml: string, preview?: string | null) {
+  const intro = bodyHtml.split(/<h[1-6][\s>]/i)[0];
+  const blocks = intro.match(/<(p|ul|ol|blockquote)[\s>][\s\S]*?<\/\1>/gi) ?? [];
+  const words = (h: string) => toText(h).split(/\s+/).filter(Boolean).length;
+  const out: string[] = [];
+  let count = 0;
+  for (const b of blocks) {
+    if (out.length && (out.length >= 4 || count + words(b) > 130)) break;
+    out.push(b); count += words(b);
+  }
+  // Don't end on a lead-in label such as "What you'll learn:" whose list was cut off
+  const label = (h: string) => /^<p[\s>]/i.test(h) && words(h) <= 8 && (/:\s*<\/p>$/i.test(h) || /^<p[^>]*>\s*<(strong|b)>[\s\S]*<\/\1>\s*:?\s*<\/p>$/i.test(h));
+  while (out.length > 1 && label(out[out.length - 1])) out.pop();
+  if (!out.length && preview) out.push(`<p>${escapeHtml(preview)}</p>`);
+  return out.join("\n");
+}
+
 export function issueEmail(s: Settings, root: string, issue: { subject: string; slug: string; preview?: string | null }, bodyHtml: string, token: string): Email {
   const { number, title } = splitIssue(issue.subject);
+  const url = `${root}/newsletter/${issue.slug}`;
   return renderEmail(s, issue.subject, {
     root, art: true, signed: true,
     eyebrow: number ? `${s.newsletterName} · No. ${number}` : s.newsletterName,
     title,
     preview: issue.preview || title,
-    body: bodyHtml,
-    footer: `You get this because you subscribed to ${escapeHtml(s.newsletterName)}. <a href="${root}/newsletter/unsubscribe?token=${token}">Unsubscribe</a> or <a href="${root}/newsletter/${issue.slug}">read it in your browser</a>.`,
+    body: issueTeaser(bodyHtml, issue.preview),
+    button: { text: "Read the full issue →", url },
+    note: `About ${Math.max(1, Math.round(toText(bodyHtml).split(/\s+/).length / 220))} min read on the website, with the code samples.`,
+    footer: `You get this because you subscribed to ${escapeHtml(s.newsletterName)}. <a href="${root}/newsletter/unsubscribe?token=${token}">Unsubscribe</a>.`,
   });
 }
 

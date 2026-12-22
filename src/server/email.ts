@@ -1,8 +1,8 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import type { Settings } from "./site";
-import { EMAIL_IMAGES } from "./email-images";
-import { imageId, type Email } from "./email-template";
+
+import type { Email } from "./email-template";
 
 /*
  * Email goes out through the first service that is set up:
@@ -59,8 +59,7 @@ export function mailer(s: Settings): Mailer | null {
           const res = await fetch("https://api.resend.com/emails", {
             method: "POST",
             headers: { Authorization: `Bearer ${c.resendKey}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ from: `${from.name} <${from.address}>`, to: [to], subject: email.subject, html: email.html, text: email.text, reply_to: o.replyTo, headers: listHeaders(o),
-              attachments: email.images.map((n) => ({ filename: n, content: EMAIL_IMAGES[n].base64, content_type: EMAIL_IMAGES[n].type, content_id: imageId(n) })) }),
+            body: JSON.stringify({ from: `${from.name} <${from.address}>`, to: [to], subject: email.subject, html: email.html, text: email.text, reply_to: o.replyTo, headers: listHeaders(o) }),
           });
           if (res.ok) return true;
           m.lastError = `Resend said ${res.status}: ${(await res.text()).slice(0, 300)}`;
@@ -83,7 +82,6 @@ export function mailer(s: Settings): Mailer | null {
       try {
         await transport.sendMail({
           from, to, subject: email.subject, html: email.html, text: email.text, replyTo: o.replyTo, headers: listHeaders(o),
-          attachments: email.images.map((n) => ({ filename: n, content: EMAIL_IMAGES[n].base64, encoding: "base64", contentType: EMAIL_IMAGES[n].type, cid: imageId(n), contentDisposition: "inline" as const })),
         });
         return true;
       }
