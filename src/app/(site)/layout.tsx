@@ -51,6 +51,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             {s.topmateUrl && <a href={s.topmateUrl} target="_blank" rel="noopener">Book a 1:1 call ↗</a>}
             {s.navNewsletter && <Link href="/newsletter">Newsletter</Link>}
             {s.navNewsletter && <Link href="/free">Free downloads</Link>}
+            {s.navGuides && <Link href="/guides">Guides</Link>}
             {s.navAbout && <Link href="/about">About</Link>}
             {s.navSponsor && <Link href="/sponsor">Sponsor</Link>}
             <Link href="/contact">Contact</Link>

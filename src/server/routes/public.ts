@@ -21,6 +21,12 @@ const postCard = (p: Row) => ({
   readMinutes: p.readMinutes > 0 ? p.readMinutes : readMinutes(p.content), category: category(p),
 });
 
+const guideCard = (g: Row) => ({
+  id: g.id, title: g.title, slug: g.slug, summary: g.summary, useCases: lines(g.useCases), tags: csv(g.tags),
+  readMinutes: readMinutes(g.content), sizeKb: Math.max(1, Math.round(Buffer.byteLength(String(g.content ?? "")) / 1024)),
+  updatedAt: g.updatedAt, downloads: g.downloads,
+});
+
 const COURSE_SELECT = `select c.*, (select count(*)::int from lessons l join modules m on m.id = l."moduleId"
   where m."courseId" = c.id and l."isPublished") as "lessonCount",
   (select count(*)::int from lessons l join modules m on m.id = l."moduleId" where m."courseId" = c.id and l."isPublished") as "plannedLessons" from courses c`;
@@ -155,6 +161,26 @@ export const publicRoutes: Route[] = [
     const f = await one<Row>(`select * from freebies where slug = $1 and "isActive"`, [params.slug]);
     if (!f) throw notFound();
     return freebieDto(f);
+  }],
+
+  // ── Guides: Markdown files to read here and download, no sign-up ──
+  ["GET", "/api/guides", {}, async () => (await sql<Row>(`select * from guides where "isPublished" order by "sortOrder", id`)).map(guideCard)],
+  ["GET", "/api/guides/:slug", {}, async ({ params, session }) => {
+    const g = await one<Row>(`select * from guides where slug = $1`, [params.slug]);
+    if (!g || (!g.isPublished && !session)) throw notFound();
+    const body = renderMarkdown(g.content);
+    const others = await sql<Row>(`select * from guides where "isPublished" and id <> $1 order by "sortOrder", id limit 3`, [g.id]);
+    return { ...guideCard(g), content: g.content, html: body.html, toc: body.toc, isPublished: !!g.isPublished, others: others.map(guideCard) };
+  }],
+  ["GET", "/api/guides/:slug/download", {}, async ({ params, session }) => {
+    const g = await one<Row>(`select id, slug, content, "isPublished" from guides where slug = $1`, [params.slug]);
+    if (!g || (!g.isPublished && !session)) throw notFound();
+    if (!session && !onLiveData()) await sql(`update guides set downloads = downloads + 1 where id = $1`, [g.id]);
+    const name = String(g.slug).replace(/[^a-z0-9-]/gi, "") || "guide";
+    return new Response(`${String(g.content).trimEnd()}\n`, { headers: { // saved text is trimmed; files end with a newline
+      "content-type": "text/markdown; charset=utf-8", "content-disposition": `attachment; filename="${name}.md"`,
+      "cache-control": "no-store", "x-robots-tag": "noindex",
+    } });
   }],
 
   // ── Topic hubs: everything about one category ──
@@ -336,17 +362,20 @@ export const publicRoutes: Route[] = [
     const term = query.get("q")?.trim().toLowerCase() ?? "";
     if (term.length < 2) return [];
     const like = `%${term}%`;
-    const [posts, courses, lessons] = await Promise.all([
+    const [posts, courses, lessons, guides] = await Promise.all([
       sql<Row>(`${POST_SELECT} where ${PUBLISHED} and (lower(p.title) like $1 or lower(coalesce(p.tags, '')) like $1 or lower(coalesce(p.excerpt, '')) like $1)
         order by p."publishedAt" desc limit 8`, [like]),
       sql<Row>(`select title, slug, level from courses where status <> 'Draft' and (lower(title) like $1 or lower(coalesce(summary, '')) like $1) limit 4`, [like]),
       sql<Row>(`select l.title, l.slug, c.slug as "courseSlug", c.title as "courseTitle" from lessons l join modules m on m.id = l."moduleId"
         join courses c on c.id = m."courseId" where l."isPublished" and c.status <> 'Draft' and lower(l.title) like $1 limit 5`, [like]),
+      sql<Row>(`select title, slug, tags from guides where "isPublished" and (lower(title) like $1 or lower(coalesce(summary, '')) like $1
+        or lower(coalesce("useCases", '')) like $1 or lower(coalesce(tags, '')) like $1) limit 4`, [like]),
     ]);
     return [
       ...posts.map((p) => ({ type: "Article", title: p.title, url: `/blog/${p.slug}`, meta: p.cName ?? "" })),
       ...courses.map((c) => ({ type: "Course", title: c.title, url: `/courses/${c.slug}`, meta: c.level })),
       ...lessons.map((l) => ({ type: "Lesson", title: l.title, url: `/courses/${l.courseSlug}/${l.slug}`, meta: l.courseTitle })),
+      ...guides.map((g) => ({ type: "Guide", title: g.title, url: `/guides/${g.slug}`, meta: csv(g.tags).join(", ") })),
     ];
   }],
 ];

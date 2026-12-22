@@ -197,6 +197,7 @@ async function save(entity: string, id: number | null, input: Row, req?: Request
   const { out, errors } = bind(e, input, id == null);
   if (Object.keys(errors).length) throw badRequest({ errors });
   normalize(e, current, out);
+  if (e.key === "guides") out.updatedAt = new Date();
   let newId = id;
   try {
     if (id == null) {

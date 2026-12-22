@@ -7,7 +7,7 @@ export interface Settings {
   heroPrimaryText: string; heroPrimaryUrl: string; heroSecondaryText: string; heroSecondaryUrl: string;
   homeStats: string; showSpotlight: boolean; showTestimonials: boolean; showToolsOnHome: boolean; homePostCount: number;
   showProjectsOnHome: boolean; showInterviewOnHome: boolean; showWhyFree: boolean; whyFreeTitle: string; whyFreeText: string;
-  navCourses: boolean; navNewsletter: boolean; navResources: boolean; navSponsor: boolean; navAbout: boolean; navProjects: boolean; navInterview: boolean; navCtaText: string;
+  navCourses: boolean; navNewsletter: boolean; navResources: boolean; navSponsor: boolean; navAbout: boolean; navProjects: boolean; navInterview: boolean; navGuides: boolean; navCtaText: string;
   blogIntro: string; postsPerPage: number; discussionUrl: string | null;
   articleSponsorOn: boolean; articleSponsorName: string; articleSponsorLogo: string | null; articleSponsorText: string; articleSponsorUrl: string | null;
   coursesIntro: string; startHere: string; interviewIntro: string; projectsIntro: string;
@@ -53,6 +53,12 @@ export interface HomePayload {
   projects: Project[]; interview: { questions: number; topics: number }; toolCount: number; freebie: Freebie | null;
 }
 export interface InterviewQuestion { id: number; topic: string; difficulty: string; question: string; options: string[]; correct: number; explanationHtml: string; learnUrl: string | null }
+export interface GuideCard {
+  id: number; title: string; slug: string; summary: string; useCases: string[]; tags: string[];
+  readMinutes: number; sizeKb: number; updatedAt: string | null; downloads: number;
+}
+export interface GuideDetail extends GuideCard { content: string; html: string; toc: TocItem[]; isPublished: boolean; others: GuideCard[] }
+
 export interface Freebie { id: number; featured: boolean; title: string; slug: string; summary: string; includes: string[]; coverImage: string | null; buttonText: string }
 
 export interface PostList {

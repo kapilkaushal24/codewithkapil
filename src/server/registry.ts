@@ -295,6 +295,23 @@ export const ENTITIES: EntityDef[] = [
     indexes: [`create unique index if not exists freebies_slug on freebies(slug)`],
   },
   {
+    key: "guides", table: "guides", title: "Guides", singular: "guide", icon: "📄", section: "Content", orderBy: `"sortOrder", id`, slugFrom: "title",
+    hint: "Markdown guides people read on the site and download as a .md file, free and without signing up. Each one has its own page at /guides/<slug>.",
+    fields: [
+      str("title", "Title", { required: true, list: true }),
+      str("slug", "Slug", { help: "Leave empty to generate from the title. It is also the name of the downloaded file." }),
+      area("summary", "Summary", { help: "One or two lines for the card and the top of the page." }),
+      area("useCases", "Use cases", { help: "One per line, such as “Make your first Instagram reel”. Shown as “Use it to” on the card and the page." }),
+      str("tags", "Tags", { help: "Comma separated, such as Claude, Video, Beginner." }),
+      md("content", "Guide (Markdown)", { required: true, help: "Use “Load a .md file” to bring in your file. This exact text is what people download." }),
+      bool("isPublished", "Published", true, { list: true }),
+      f("updatedAt", "Last updated", "datetime", { nullable: true, default: null, readOnly: true }),
+      int("downloads", "Downloads", 0, { readOnly: true, list: true }),
+      sort,
+    ],
+    indexes: [`create unique index if not exists guides_slug on guides(slug)`],
+  },
+  {
     key: "interview-questions", table: "interview_questions", title: "Interview questions", singular: "question", icon: "🎯", section: "Content", orderBy: `topic, "sortOrder", id`,
     hint: "Questions for the free interview-prep quiz at /interview.",
     fields: [
@@ -361,6 +378,7 @@ export const ENTITIES: EntityDef[] = [
         bool("navSponsor", "Show Sponsor", true),
         bool("navProjects", "Show Projects", true),
         bool("navInterview", "Show Interview prep", true),
+        bool("navGuides", "Show Guides", true),
         bool("navAbout", "Show About", true),
         str("navCtaText", "Subscribe button text", { default: "Subscribe" }),
       ]),

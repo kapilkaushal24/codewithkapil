@@ -109,6 +109,10 @@ export default function EditPage() {
             {groups.length > 1 && <legend>{g}</legend>}
             {et.fields.filter((f) => f.group === g).map((f) => (
               <Field key={f.name} f={f} value={values[f.name]} error={errors[f.name]} onChange={(v) => set(f.name, v)}
+                onFile={(text) => { // a loaded .md file with a "# Heading" fills an empty title
+                  const h = /^#\s+(.+)$/m.exec(text)?.[1]?.replace(/[*_`]/g, "").trim();
+                  if (h && "title" in values && !String(values.title ?? "").trim()) set("title", h);
+                }}
                 options={data.lookups[f.name]} hasSecret={data.secrets[f.name]} />
             ))}
           </fieldset>
@@ -134,9 +138,9 @@ export default function EditPage() {
   );
 }
 
-function Field({ f, value, error, onChange, options, hasSecret }: {
+function Field({ f, value, error, onChange, options, hasSecret, onFile }: {
   f: FieldSchema; value: unknown; error?: string; onChange: (v: unknown) => void;
-  options?: { id: number; label: string }[]; hasSecret?: boolean;
+  options?: { id: number; label: string }[]; hasSecret?: boolean; onFile?: (text: string) => void;
 }) {
   const id = `f-${f.name}`;
   const wide = f.kind === "Markdown" || f.kind === "TextArea";
@@ -156,7 +160,24 @@ function Field({ f, value, error, onChange, options, hasSecret }: {
   if (f.readOnly) {
     input = <div className={`readonly${f.kind === "TextArea" ? " pre" : ""}`}>{f.type === "datetime" && str ? str.replace("T", " ") : str || "—"}</div>;
   } else if (f.kind === "Markdown") {
-    input = <MarkdownEditor id={id} value={str} onChange={onChange} />;
+    const load = async (file: File) => {
+      if (file.size > 1024 * 1024) { flash(`${file.name} is over 1 MB. Pick a smaller file.`, "error"); return; }
+      const text = (await file.text()).replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+      onChange(text); onFile?.(text);
+      flash(`Loaded ${file.name}. Press Save to keep it.`);
+    };
+    input = (
+      <>
+        <div className="md-load">
+          <label className="btn btn-ghost btn-sm">
+            Load a .md file
+            <input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" className="sr-only" onChange={(e) => { const file = e.target.files?.[0]; if (file) load(file); e.target.value = ""; }} />
+          </label>
+          <span className="help">Replaces the text below with the file&apos;s text.</span>
+        </div>
+        <MarkdownEditor id={id} value={str} onChange={onChange} />
+      </>
+    );
   } else if (f.kind === "TextArea") {
     input = <textarea id={id} rows={4} value={str} onChange={(e) => onChange(e.target.value)} />;
   } else if (f.kind === "Image" || f.kind === "File") {

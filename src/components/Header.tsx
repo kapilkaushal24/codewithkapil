@@ -26,6 +26,7 @@ export function Header({ s, links }: { s: Settings; links: NavLink[] }) {
     [s.navCourses, "/courses", "Courses"],
     [s.navNewsletter, "/newsletter", "Newsletter"],
     [s.navResources, "/resources", "Tools"],
+    [s.navGuides, "/guides", "Guides"],
     [s.navProjects, "/projects", "Projects"],
     [s.navInterview, "/interview", "Interview"],
     [s.navSponsor, "/sponsor", "Sponsor"],
