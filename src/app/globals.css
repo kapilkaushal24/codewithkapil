@@ -1061,3 +1061,10 @@ button:disabled { opacity: .6; cursor: progress; }
 .gate-icon .lock { width: 20px; height: 20px; }
 .lesson-finish.is-waiting { border-style: dashed; }
 .quiz-option code, .qc legend code, .qc-note code { font: .88em var(--mono); padding: .05em .35em; border-radius: 6px; background: var(--surface-2); }
+
+/* ── Long words and inline code wrap on phones instead of pushing the page sideways ── */
+.prose { overflow-wrap: break-word; }
+.prose :not(pre) > code { overflow-wrap: anywhere; }
+.prose a { overflow-wrap: anywhere; }
+.lesson-main, .article-main { min-width: 0; }
+body { overflow-x: clip; }

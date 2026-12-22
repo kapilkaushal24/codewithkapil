@@ -164,13 +164,13 @@ export const ENTITIES: EntityDef[] = [
   },
   {
     key: "issues", table: "issues", title: "Newsletter issues", singular: "issue", icon: "📨", section: "Newsletter", orderBy: `"publishedAt" desc`, slugFrom: "subject",
-    hint: "Write an issue, then use “Email to subscribers” on its edit page.",
+    hint: "Write an issue and send yourself a test. Ticking “Published” and saving emails it to every confirmed subscriber, once.",
     fields: [
       str("subject", "Subject", { required: true, list: true }),
       str("slug", "Slug"),
       area("preview", "Preview", { nullable: true, default: null, help: "One or two lines shown in the archive and inbox preview." }),
       md("content", "Content"),
-      bool("isPublished", "Show in public archive", false, { list: true }),
+      bool("isPublished", "Published (emails subscribers)", false, { list: true, help: "The first time you tick this and save, the issue goes into the public archive and is emailed to every confirmed subscriber. It's only ever emailed once: later edits don't send it again." }),
       f("publishedAt", "Issue date", "datetime", { list: true, default: now }),
       f("sentAt", "Emailed at", "datetime", { nullable: true, readOnly: true, list: true, default: null }),
       int("sentCount", "Emailed to", 0, { readOnly: true }),

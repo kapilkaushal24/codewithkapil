@@ -243,10 +243,10 @@ function SendBox({ id, subject, audience, sentAt, sentCount, dirty, onSent }: {
     <div className="card group send-box">
       <h2>📨 Email this issue</h2>
       {sentAt && <p className="muted">Already emailed on {sentAt.replace("T", " ")} UTC to {sentCount} subscribers.</p>}
-      <p>Sends the saved version of this issue to <strong>{audience}</strong> confirmed subscribers, with an unsubscribe link in each email.</p>
+      <p>{sentAt ? <>Use this only to send it again.</> : <>Ticking <strong>Published</strong> and saving emails this issue to <strong>{audience}</strong> confirmed subscribers automatically, once. Send yourself a test first.</>} Each email has an unsubscribe link.</p>
       <div className="row-gap">
         <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => send(true)}>Send a test to me</button>
-        <button className="btn btn-primary" type="button" disabled={busy || audience === 0} onClick={() => send(false)}>Email to {audience} subscribers</button>
+        <button className="btn btn-primary" type="button" disabled={busy || audience === 0} onClick={() => send(false)}>{sentAt ? `Email again to ${audience}` : `Email now to ${audience}`} subscribers</button>
       </div>
     </div>
   );

@@ -141,7 +141,48 @@ async function publicUrl(e: EntityDef, row: Row) {
   }
 }
 
-async function save(entity: string, id: number | null, input: Row) {
+/** Emails one issue to a list of people. Returns how many were sent, or null when no email service is set up. */
+async function emailIssue(s: Awaited<ReturnType<typeof getSettings>>, root: string, issue: Row, audience: Row[]) {
+  const html = markdownHtml(issue.content).replaceAll('href="/', `href="${root}/`).replaceAll('src="/', `src="${root}/`);
+  const m = mailer(s);
+  if (!m) {
+    console.warn(`[email] Email is not configured. Issue '${issue.subject}' was not sent to ${audience.length} subscribers.`);
+    return null;
+  }
+  let sent = 0;
+  try {
+    for (const sub of audience) {
+      const email = issueEmail(s, root, { subject: issue.subject, slug: issue.slug, preview: issue.preview }, html, sub.token);
+      if (await m.send(sub.email, email, { unsubscribe: `${root}/newsletter/unsubscribe?token=${sub.token}` })) sent++;
+    }
+  } finally { m.close(); }
+  return sent;
+}
+const subscriberList = () => sql<Row>(`select email, token from subscribers where confirmed and not unsubscribed order by id`);
+
+/**
+ * Publishing an issue emails it to subscribers, once. Only the moment it goes from unpublished to published counts,
+ * and only if it was never emailed: later edits, re-publishing, and issues that were already live never send again.
+ */
+async function emailOnPublish(req: Request, before: Row, saved: Row) {
+  if (before.isPublished || !saved.isPublished || saved.sentAt) return "";
+  // Claim the issue first, so two quick saves can't both send it
+  const claimed = await sql<Row>(`update issues set "sentAt" = now() where id = $1 and "sentAt" is null returning id`, [saved.id]);
+  if (!claimed.length) return "";
+  const s = await getSettings();
+  const audience = await subscriberList();
+  const sent = await emailIssue(s, baseUrl(s.siteUrl, req), saved, audience);
+  if (sent == null) {
+    await sql(`update issues set "sentAt" = null where id = $1`, [saved.id]);
+    return " It's published, but email isn't set up, so nobody was emailed. Add a Resend key or SMTP details in Settings → Email, then use “Email now” below.";
+  }
+  await sql(`update issues set "sentCount" = $1 where id = $2`, [sent, saved.id]);
+  return sent === audience.length
+    ? ` Published and emailed to ${sent} ${sent === 1 ? "subscriber" : "subscribers"}.`
+    : ` Published, but only ${sent} of ${audience.length} emails went out. Check the email settings.`;
+}
+
+async function save(entity: string, id: number | null, input: Row, req?: Request) {
   const e = findEntity(entity);
   if (!e) throw notFound();
   let current: Row;
@@ -174,7 +215,8 @@ async function save(entity: string, id: number | null, input: Row) {
   invalidateCache();
   const saved = (await one<Row>(`select * from ${e.table} where id = $1`, [newId]))!;
   const l = await label(e, saved);
-  return { id: newId, label: l, message: `Saved ${l}.` };
+  const emailed = e.key === "issues" && req ? await emailOnPublish(req, current, saved) : "";
+  return { id: newId, label: l, message: `Saved ${l}.${emailed}` };
 }
 
 function sessionCookie(value: string, req: Request, maxAge: number) {
@@ -334,11 +376,11 @@ export const adminRoutes: Route[] = [
     };
   }],
 
-  ["POST", "/api/admin/content/:entity", { auth: true }, async ({ params, json }) => save(params.entity, null, await json())],
-  ["PUT", "/api/admin/content/:entity/:id", { auth: true }, async ({ params, json }) => {
+  ["POST", "/api/admin/content/:entity", { auth: true }, async ({ req, params, json }) => save(params.entity, null, await json(), req)],
+  ["PUT", "/api/admin/content/:entity/:id", { auth: true }, async ({ req, params, json }) => {
     const id = Number(params.id);
     if (!Number.isInteger(id) || id <= 0) throw notFound();
-    return save(params.entity, id, await json());
+    return save(params.entity, id, await json(), req);
   }],
 
   ["DELETE", "/api/admin/content/:entity/:id", { auth: true }, async ({ params }) => {
@@ -366,23 +408,11 @@ export const adminRoutes: Route[] = [
     if (!issue) throw notFound();
     const s = await getSettings();
     const root = baseUrl(s.siteUrl, req);
-    const html = markdownHtml(issue.content).replaceAll('href="/', `href="${root}/`).replaceAll('src="/', `src="${root}/`);
     const isTest = query.get("test") === "true";
-    const audience = isTest
-      ? [{ email: session!.email, token: "test" }]
-      : await sql<Row>(`select email, token from subscribers where confirmed and not unsubscribed order by id`);
-    const m = mailer(s);
-    let sent = 0;
-    if (!m) {
-      console.warn(`[email] SMTP is not configured. Issue '${issue.subject}' was not sent to ${audience.length} subscribers.`);
-    } else {
-      try {
-        for (const sub of audience) {
-          const email = issueEmail(s, root, { subject: issue.subject, slug: issue.slug, preview: issue.preview }, html, sub.token);
-          if (await m.send(sub.email, email, { unsubscribe: `${root}/newsletter/unsubscribe?token=${sub.token}` })) sent++;
-        }
-      } finally { m.close(); }
-    }
+    const audience: Row[] = isTest ? [{ email: session!.email, token: "test" }] : await subscriberList();
+    const result = await emailIssue(s, root, issue, audience);
+    const m = result != null;
+    const sent = result ?? 0;
     if (!isTest) await sql(`update issues set "sentAt" = now(), "sentCount" = $1 where id = $2`, [sent, issue.id]);
     const message = sent === audience.length
       ? (isTest ? `Test email sent to ${session!.email}.` : `Issue emailed to ${sent} subscribers.`)
