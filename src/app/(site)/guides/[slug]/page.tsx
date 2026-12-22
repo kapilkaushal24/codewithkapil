@@ -32,7 +32,7 @@ export default async function Guide({ params }: PageProps<"/guides/[slug]">) {
   };
   const getIt = (
     <div className="guide-get">
-      <a className="btn btn-primary" href={downloadUrl(g.slug)} download={file}>Download {file}</a>
+      <a className="btn btn-primary" href={downloadUrl(g.slug)} download={file}>Download the guide (.md)</a>
       <CopyButton text={g.content} label="Copy the Markdown" className="btn btn-ghost" />
     </div>
   );
