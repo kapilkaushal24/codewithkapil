@@ -54,6 +54,7 @@ export interface HomePayload {
 }
 export interface InterviewQuestion { id: number; topic: string; difficulty: string; question: string; options: string[]; correct: number; explanationHtml: string; learnUrl: string | null }
 export interface GuideCard {
+  coverImage: string | null;
   id: number; title: string; slug: string; summary: string; useCases: string[]; tags: string[];
   readMinutes: number; sizeKb: number; updatedAt: string | null; downloads: number;
 }

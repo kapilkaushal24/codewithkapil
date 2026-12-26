@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
-import { absolute, crumbsLd, pageMeta, personLd } from "@/lib/seo";
+import { absolute, crumbsLd, pageMeta, personLd, shareImage } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { img } from "@/lib/img";
 import { api, getSite } from "@/lib/api";
@@ -14,7 +14,7 @@ const getGuide = cache((slug: string) => api<GuideDetail>(`/api/guides/${encodeU
 
 export async function generateMetadata({ params }: PageProps<"/guides/[slug]">): Promise<Metadata> {
   const g = await getGuide((await params).slug);
-  return pageMeta({ path: `/guides/${g.slug}`, title: g.title, description: g.summary || g.useCases.join(". "), index: g.isPublished });
+  return pageMeta({ path: `/guides/${g.slug}`, title: g.title, description: g.summary || g.useCases.join(". "), image: g.coverImage, index: g.isPublished });
 }
 
 export default async function Guide({ params }: PageProps<"/guides/[slug]">) {
@@ -27,6 +27,7 @@ export default async function Guide({ params }: PageProps<"/guides/[slug]">) {
   const ld = {
     "@type": "TechArticle", headline: g.title, description: g.summary || undefined, inLanguage: "en",
     dateModified: g.updatedAt ?? undefined, url: absolute(s, `/guides/${g.slug}`), author: personLd(s), publisher: { "@id": absolute(s, "/about#person") },
+    image: g.coverImage ? [absolute(s, shareImage(g.coverImage))] : undefined,
     keywords: g.tags.length ? g.tags.join(", ") : undefined, isAccessibleForFree: true,
     encoding: { "@type": "MediaObject", encodingFormat: "text/markdown", contentUrl: absolute(s, downloadUrl(g.slug)) },
   };
@@ -56,6 +57,7 @@ export default async function Guide({ params }: PageProps<"/guides/[slug]">) {
             <span>·</span><span>{g.sizeKb} KB Markdown</span>
             {g.downloads >= 10 && <><span>·</span><span>{number(g.downloads)} downloads</span></>}
           </div>
+          {g.coverImage && <img className="article-cover guide-hero" src={img(g.coverImage, 1400)} alt="" width={1600} height={900} fetchPriority="high" />}
         </header>
 
         <div className="article-grid">
@@ -99,7 +101,7 @@ export default async function Guide({ params }: PageProps<"/guides/[slug]">) {
         {g.others.length > 0 && (
           <section className="section">
             <div className="section-head"><h2>More <span className="serif">guides</span></h2><Link className="link-arrow" href="/guides">All guides →</Link></div>
-            <div className="grid grid-3 guide-grid">{g.others.map((o) => <GuideTile key={o.id} g={o} />)}</div>
+            <div className="guide-grid">{g.others.map((o) => <GuideTile key={o.id} g={o} />)}</div>
           </section>
         )}
       </article>
