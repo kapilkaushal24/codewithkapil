@@ -1,5 +1,5 @@
 import "server-only";
-import { courseCover, postCover } from "@/lib/covers";
+import { courseCover, guideCover, postCover } from "@/lib/covers";
 import { one, sql, onLiveData } from "../db";
 import { markdownHtml, renderMarkdown } from "../markdown";
 import { fillStats, getCounts, getSettings, navLinks } from "../site";
@@ -22,7 +22,7 @@ const postCard = (p: Row) => ({
 });
 
 const guideCard = (g: Row) => ({
-  id: g.id, title: g.title, slug: g.slug, summary: g.summary, useCases: lines(g.useCases), tags: csv(g.tags),
+  id: g.id, title: g.title, slug: g.slug, summary: g.summary, useCases: lines(g.useCases), tags: csv(g.tags), coverImage: guideCover(String(g.slug), g.coverImage as string | null),
   readMinutes: readMinutes(g.content), sizeKb: Math.max(1, Math.round(Buffer.byteLength(String(g.content ?? "")) / 1024)),
   updatedAt: g.updatedAt, downloads: g.downloads,
 });

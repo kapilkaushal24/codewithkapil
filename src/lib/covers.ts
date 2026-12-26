@@ -25,6 +25,14 @@ export function postCover(chosen: string | null): string | null {
   return m ? `/images/covers/posts/${m[1] ?? m[2]}.jpg` : chosen;
 }
 
+/** Guides whose thumbnail ships with the site, in covers/guides (1600x900, 16:9). */
+const GUIDE_COVERS = new Set(["make-reels-with-claude", "match-resume-to-job-with-claude"]);
+
+/** A thumbnail chosen in the admin wins. */
+export function guideCover(slug: string, chosen: string | null | undefined): string | null {
+  return chosen || (GUIDE_COVERS.has(slug) ? `/images/covers/guides/${slug}.jpg` : null);
+}
+
 export const NEWSLETTER_COVER = "/images/covers/newsletter.jpg";
 
 /** "#12 — Some subject" → { number: "12", title: "Some subject" } */

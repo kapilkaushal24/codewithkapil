@@ -16,12 +16,12 @@ export default async function Guides() {
       <section className="page-head container">
         <div className="eyebrow">Guides · {items.length}</div>
         <h1>Free <span className="serif">guides</span></h1>
-        <p className="lead">Step-by-step guides you can read here or download as a Markdown file. Keep them in your notes, or give one to Claude or ChatGPT and work through it together. No sign-up.</p>
+        <p className="lead">Step-by-step guides with prompts you can copy. Read them here, or download the file and work through it with Claude or ChatGPT. No sign-up.</p>
       </section>
       <section className="container section-tight">
         {items.length === 0
           ? <div className="card empty"><h3>The first guides are on their way</h3><p className="muted">Check back soon.</p></div>
-          : <><h2 className="sr-only">All guides</h2><div className="grid grid-3 guide-grid">{items.map((g) => <GuideTile key={g.id} g={g} />)}</div></>}
+          : <><h2 className="sr-only">All guides</h2><div className="guide-grid">{items.map((g, i) => <GuideTile key={g.id} g={g} eager={i < 2} />)}</div></>}
       </section>
     </>
   );
