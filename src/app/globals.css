@@ -371,11 +371,13 @@ aside .author-box { flex-direction: column; margin-top: 0; }
 .prose blockquote { margin: 2rem 0; padding: .2rem 0 .2rem 1.5rem; border-left: 2px solid var(--accent); font: italic 400 1.4rem/1.45 var(--serif); color: var(--text); }
 .prose blockquote p:last-child { margin: 0; }
 .prose :not(pre) > code { font-family: var(--mono); font-size: .84em; padding: .18em .42em; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
-.prose pre { position: relative; background: var(--code-bg) !important; border: 1px solid rgba(255,255,255,.07); border-radius: var(--r); padding: 1.3rem 1.4rem; overflow-x: auto; font-size: .86rem; line-height: 1.7; margin: 1.75rem 0; box-shadow: 0 20px 40px -24px rgba(0,0,0,.5); }
+.code-block { position: relative; margin: 1.75rem 0; }
+.prose .code-block pre { margin: 0; }
+.prose pre { background: var(--code-bg) !important; border: 1px solid rgba(255,255,255,.07); border-radius: var(--r); padding: 1.3rem 1.4rem; overflow-x: auto; font-size: .86rem; line-height: 1.7; margin: 1.75rem 0; box-shadow: 0 20px 40px -24px rgba(0,0,0,.5); }
 .prose pre code { font-family: var(--mono); background: transparent !important; padding: 0 !important; color: #e6e6ee; }
-.copy-btn { position: absolute; top: .6rem; right: .6rem; font: 500 .7rem var(--mono); padding: .35rem .6rem; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #b4b4be; cursor: pointer; opacity: 0; transition: opacity .2s, background .2s; }
-.copy-btn:hover { background: rgba(255,255,255,.1); }
-.prose pre:hover .copy-btn, .copy-btn:focus { opacity: 1; }
+.copy-btn { position: absolute; top: .6rem; right: .6rem; font: 500 .7rem var(--mono); padding: .35rem .6rem; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: #1b1b21; color: #b4b4be; cursor: pointer; opacity: 0; transition: opacity .2s, background .2s; }
+.copy-btn:hover { background: #2a2a32; }
+.code-block:hover .copy-btn, .copy-btn:focus { opacity: 1; }
 .prose table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 2rem 0; font-size: .95rem; display: block; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r); }
 .prose th, .prose td { border-bottom: 1px solid var(--border); padding: .75rem 1rem; text-align: left; }
 .prose tr:last-child td { border-bottom: none; }
@@ -1045,7 +1047,8 @@ button:disabled { opacity: .6; cursor: progress; }
   .btn-sm { min-height: 44px; padding-inline: 1rem; }
   .quiz .chip, [role=tablist] .chip { min-height: 40px; padding-inline: .85rem; }
 }
-@media (hover: none) { .copy-btn { opacity: 1; min-height: 36px; padding: .5rem .8rem; font-size: .75rem; } }
+/* Touch screens always show the button, so the code starts below it */
+@media (hover: none) { .prose .code-block pre { padding-top: 3.5rem; } .copy-btn { opacity: 1; min-height: 36px; padding: .5rem .8rem; font-size: .75rem; } }
 
 /* ── Course lessons open one at a time ── */
 .lesson-locked, .lesson-soon { display: inline-flex; gap: .65rem; align-items: center; color: var(--faint); cursor: not-allowed; }
