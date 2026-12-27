@@ -38,14 +38,17 @@ export function Effects() {
     // Code highlighting + copy buttons
     $$<HTMLElement>("pre code:not(.hljs)").forEach((el) => hljs.highlightElement(el));
     $$<HTMLPreElement>(".prose pre").forEach((pre) => {
-      if (pre.querySelector(".copy-btn")) return;
+      if (pre.parentElement?.classList.contains("code-block")) return;
+      // The button sits outside <pre>, so it stays put when long code is scrolled sideways
+      const box = document.createElement("div");
+      box.className = "code-block"; pre.replaceWith(box); box.appendChild(pre);
       const btn = document.createElement("button");
       btn.className = "copy-btn"; btn.type = "button"; btn.textContent = "Copy";
       btn.addEventListener("click", async () => {
         await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
         btn.textContent = "Copied!"; setTimeout(() => (btn.textContent = "Copy"), 1500);
       });
-      pre.appendChild(btn);
+      box.appendChild(btn);
     });
 
     // Reading progress + table-of-contents highlight
