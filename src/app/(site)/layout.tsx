@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { getSite } from "@/lib/api";
 import { Header } from "@/components/Header";
 import { Brand } from "@/components/Brand";
@@ -6,6 +7,7 @@ import { Social } from "@/components/Bits";
 import { SubscribeForm } from "@/components/SubscribeForm";
 import { SearchModal } from "@/components/SearchModal";
 import { Effects } from "@/components/Effects";
+import { NavProgress } from "@/components/NavProgress";
 import { CookieNotice } from "@/components/Client";
 import { Analytics, CountVisit } from "@/components/Visits";
 import { gaId } from "@/lib/ga";
@@ -78,6 +80,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       {ga ? <Analytics id={ga} /> : s.cookieBanner && <CookieNotice />}
       <CountVisit />
       <Effects />
+      <Suspense><NavProgress /></Suspense>
       {s.headHtml && <div hidden dangerouslySetInnerHTML={{ __html: s.headHtml }} />}
     </>
   );

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { startNavProgress } from "./NavProgress";
 
 interface Hit { type: string; title: string; url: string; meta: string }
 
@@ -40,7 +41,7 @@ export function SearchModal() {
     return () => { clearTimeout(t); ctrl.abort(); };
   }, [q]);
 
-  const go = (url: string) => { setOpen(false); router.push(url); };
+  const go = (url: string) => { setOpen(false); startNavProgress(url); router.push(url); };
 
   const term = q.trim();
   const hits = result && result.term === term ? result.hits : null;

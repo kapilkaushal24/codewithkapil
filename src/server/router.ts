@@ -106,9 +106,8 @@ export async function handle(req: Request): Promise<Response> {
 }
 
 /** Calls a GET route in-process from a server component, with the visitor's admin session (for draft previews). */
-export async function callGet<T>(path: string, cookieValue: string | undefined): Promise<T> {
+export async function callGet<T>(path: string, session: Session | null): Promise<T> {
   const url = new URL(path, "http://internal");
-  const session = readSession(cookieValue, await sessionSecret());
   const result = await run(new Request(url), url.pathname, "GET", session);
   return JSON.parse(JSON.stringify(result)) as T;
 }

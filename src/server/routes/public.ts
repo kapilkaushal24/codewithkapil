@@ -69,6 +69,11 @@ async function loadCourse(slug: string) {
   return { ...c, modules: modules.map((m) => ({ ...m, lessons: lessons.filter((l) => l.moduleId === m.id) })) } as Row & { modules: (Row & { lessons: Row[] })[] };
 }
 
+/** Counts one read of an article. Called by the article page, since the article itself comes from the saved copy. */
+export async function countView(id: number) {
+  if (!onLiveData()) await sql(`update posts set views = views + 1 where id = $1`, [id]);
+}
+
 export const publicRoutes: Route[] = [
   // ── Site shell: settings (without secrets), menus and live counters ──
   ["GET", "/api/site", {}, async () => {
@@ -131,7 +136,6 @@ export const publicRoutes: Route[] = [
     const post = await one<Row>(`${POST_SELECT} where p.slug = $1`, [params.slug]);
     const admin = !!session;
     if (!post || ((!post.isPublished || new Date(post.publishedAt) > new Date()) && !admin)) throw notFound();
-    if (!admin && !onLiveData()) await sql(`update posts set views = views + 1 where id = $1`, [post.id]);
 
     const body = renderMarkdown(post.content);
     const related = await sql<Row>(`${POST_SELECT} where ${PUBLISHED} and p.id <> $1
