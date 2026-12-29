@@ -22,7 +22,7 @@ Open http://localhost:3000. The database is created in `.data/pglite` on the fir
 
 **Admin panel:** http://localhost:3000/admin. Sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env.local`; you are asked to change the password after the first sign-in. To start over with a fresh local database, stop the server and delete the `.data` folder.
 
-**Use the live database locally:** put the Neon connection string in `.env.local` as `DATABASE_URL=…` and restart `npm run dev`. Your computer and the deployed site then share the same content, so every change is live at once. The admin panel shows a warning while this is on, local page views are not counted, and files are uploaded from the live admin panel. Never put the connection string in a file that git tracks.
+**Use the live database locally:** put the Neon connection string in `.env.local` as `DATABASE_URL=…` and restart `npm run dev`. Your computer and the deployed site then share the same content, so every change is live within about five minutes (visitors get a saved copy of each page; saving in the live admin panel refreshes it at once). The admin panel shows a warning while this is on, local page views are not counted, and files are uploaded from the live admin panel. Never put the connection string in a file that git tracks.
 
 ## Deploy to Netlify (free)
 

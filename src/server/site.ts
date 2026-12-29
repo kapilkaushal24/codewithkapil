@@ -1,4 +1,5 @@
 import "server-only";
+import { revalidateTag } from "next/cache";
 import { one, sql } from "./db";
 import { pairs } from "./util";
 
@@ -38,6 +39,15 @@ export async function getCounts(): Promise<Counts> {
 export function invalidateCache() {
   cache.settings = undefined;
   cache.counts = undefined;
+}
+
+/** Marks everything saved for visitors (see src/lib/api.ts). */
+export const PUBLIC_TAG = "public";
+
+/** After a change in the admin panel: the next visitor gets the new content, not the saved copy. */
+export function refreshPublic() {
+  invalidateCache();
+  revalidateTag(PUBLIC_TAG, { expire: 0 });
 }
 
 /** "value | label" lines with {posts}-style counters filled in; zero counters are dropped. */

@@ -6,7 +6,7 @@ import { emailProvider, emailServiceName, mailer, sendEmail } from "../email";
 import { issueEmail, testEmail } from "../email-template";
 import { markdownHtml } from "../markdown";
 import { ENTITIES, findEntity, rowLabel, type EntityDef, type FieldDef } from "../registry";
-import { getSettings, invalidateCache } from "../site";
+import { getSettings, refreshPublic } from "../site";
 import { deleteUpload, isImage, MAX_UPLOAD_BYTES, saveUpload } from "../storage";
 import { badRequest, baseUrl, HttpError, iso, isEmail, notFound, slugify } from "../util";
 import { visitReport } from "../visits";
@@ -213,7 +213,7 @@ async function save(entity: string, id: number | null, input: Row, req?: Request
     if (isForeignKeyViolation(err)) throw badRequest({ errors: { _: "A linked item no longer exists. Pick another one." } });
     throw err;
   }
-  invalidateCache();
+  refreshPublic();
   const saved = (await one<Row>(`select * from ${e.table} where id = $1`, [newId]))!;
   const l = await label(e, saved);
   const emailed = e.key === "issues" && req ? await emailOnPublish(req, current, saved) : "";
@@ -391,7 +391,7 @@ export const adminRoutes: Route[] = [
     if (!row) throw notFound();
     const l = await label(e, row);
     await sql(`delete from ${e.table} where id = $1`, [row.id]);
-    invalidateCache();
+    refreshPublic();
     return { message: `Deleted ${l}.` };
   }],
 

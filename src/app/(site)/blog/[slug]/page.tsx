@@ -3,15 +3,17 @@ import { absolute, crumbsLd, pageMeta, personLd, shareImage } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { img } from "@/lib/img";
 import Link from "next/link";
+import { after } from "next/server";
 import { cache } from "react";
-import { api, getSite } from "@/lib/api";
+import { api, getSite, isAdmin } from "@/lib/api";
+import { countView } from "@/server/routes/public";
 import type { Freebie, PostDetail } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 import { AuthorBox, CtaCompact, FreebieCta, PostCard } from "@/components/Bits";
 import { ShareLinks } from "@/components/Client";
 import { SubscribeForm } from "@/components/SubscribeForm";
 
-// One API call per request, shared by the metadata and the page (it also counts the view once).
+// One API call per request, shared by the metadata and the page.
 const getPost = cache((slug: string) => api<PostDetail>(`/api/posts/${encodeURIComponent(slug)}`));
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
@@ -25,6 +27,8 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 export default async function Article({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
   const [{ settings: s }, p, freebies] = await Promise.all([getSite(), getPost(slug), api<Freebie[]>("/api/free")]);
+  // counted once the page is sent, so the reader doesn't wait for it
+  if (!(await isAdmin())) after(() => countView(p.id));
   const freebie = freebies.find((f) => f.featured);
   const updated = p.updatedAt && p.updatedAt.slice(0, 10) > p.publishedAt.slice(0, 10);
   const ld = {
